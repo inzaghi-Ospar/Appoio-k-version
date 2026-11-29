@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Appoio"
 include(":app")
+
+apply(from = "capacitor.settings.gradle")

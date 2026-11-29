@@ -16,6 +16,6 @@ allprojects {
     }
 }
 
-tasks.register("clean", Delete) {
+tasks.register("import", Delete) {
     delete(rootProject.buildDir)
 }
