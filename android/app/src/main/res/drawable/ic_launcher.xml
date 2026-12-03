@@ -1,24 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
-    android:background="@color/ic_launcher_background"
-    android:foreground="@drawable/ic_launcher_foreground" />
-
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_launcher_background"
-    android:icon="@drawable/ic_launcher_foreground"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48" />
-
-<drawable name="ic_launcher_background" type="mipmap">
-    <bitmap
-        android:src="@mipmap/ic_launcher_background"
-        android:tint="@color/ic_launcher_background" />
-</drawable>
-
-<drawable name="ic_launcher_foreground" type="mipmap">
-    <bitmap
-        android:src="@mipmap/ic_launcher_foreground"
-        android:tint="@color/ic_launcher_foreground" />
-</drawable>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Background circle -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M54,0a54,54 0 1,0 0,108a54,54 0 1,0 0,-108z" />
+    <!-- Simple "A" letter or app symbol -->
+    <path
+        android:fillColor="@color/on_primary"
+        android:pathData="M54,30 L38,72 L70,72 Z M54,42 L46,60 L62,60 Z" />
+</vector>
