@@ -15,6 +15,16 @@ const Welcome = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-between bg-[#F4F1EC] p-6">
+      <div className="w-full max-w-sm space-y-3">
+        <Button
+          type="button"
+          className="w-full rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Baixar App
+        </Button>
+      </div>
+
       <div className="flex-1 flex flex-col items-center justify-center text-center">
         <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 mb-6">
           <Package className="w-10 h-10" />
@@ -28,13 +38,6 @@ const Welcome = () => {
       </div>
 
       <div className="w-full max-w-sm space-y-3">
-        <Button
-          type="button"
-          className="w-full rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Baixar App
-        </Button>
         <Button
           type="button"
           className="w-full rounded-full"
