@@ -40,6 +40,14 @@ const Welcome = () => {
       if (outcome === "accepted") {
         setDeferredPrompt(null);
       }
+    } else {
+      // Fallback: mostra instruções para instalar manualmente
+      alert(
+        "Para adicionar o Appoio à tela inicial:\n\n" +
+        "• Android (Chrome): toque nos 3 pontos no canto superior direito e selecione 'Adicionar à tela inicial'\n" +
+        "• iPhone/iPad (Safari): toque no ícone de compartilhar e selecione 'Adicionar à Tela de Início'\n" +
+        "• Computador: clique no ícone de instalação na barra de endereços do navegador"
+      );
     }
   };
 
