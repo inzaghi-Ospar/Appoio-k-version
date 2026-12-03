@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Package, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,12 +5,8 @@ import { Button } from "@/components/ui/button";
 const Welcome = () => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const entregadorSalvo = localStorage.getItem("entregador_nome");
-    if (entregadorSalvo) {
-      navigate("/tela-entregas");
-    }
-  }, [navigate]);
+  // Removido redirecionamento automático para permitir visualização do botão "Baixar App"
+  // O redirecionamento pode ser reativado posteriormente se necessário
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-between bg-[#F4F1EC] p-6">
