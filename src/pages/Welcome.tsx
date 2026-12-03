@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Package, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const Welcome = () => {
   const navigate = useNavigate();
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showInstall, setShowInstall] = useState(false);
 
   useEffect(() => {
     const entregadorSalvo = localStorage.getItem("entregador_nome");
@@ -14,35 +12,6 @@ const Welcome = () => {
       navigate("/tela-entregas");
     }
   }, [navigate]);
-
-  useEffect(() => {
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setShowInstall(true);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
-    window.addEventListener("appinstalled", () => {
-      setShowInstall(false);
-      setDeferredPrompt(null);
-    });
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    };
-  }, []);
-
-  const handleInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      setShowInstall(false);
-      setDeferredPrompt(null);
-    }
-  };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-between bg-[#F4F1EC] p-6">
@@ -59,16 +28,13 @@ const Welcome = () => {
       </div>
 
       <div className="w-full max-w-sm space-y-3">
-        {showInstall && (
-          <Button
-            type="button"
-            onClick={handleInstall}
-            className="w-full rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Instalar App
-          </Button>
-        )}
+        <Button
+          type="button"
+          className="w-full rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Baixar App
+        </Button>
         <Button
           type="button"
           className="w-full rounded-full"
