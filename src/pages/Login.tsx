@@ -16,7 +16,7 @@ import {
 
 const Login = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -38,7 +38,7 @@ const Login = () => {
   const copiarNome = () => {
     if (usuarioEncontradoCpf) {
       navigator.clipboard.writeText(usuarioEncontradoCpf.nome_completo);
-      setEmail(usuarioEncontradoCpf.nome_completo);
+      setNome(usuarioEncontradoCpf.nome_completo);
       setModoBuscaCpf(false);
       setUsuarioEncontradoCpf(null);
       setCpfBusca("");
@@ -58,17 +58,17 @@ const Login = () => {
         setErro("CPF inválido. Digite um CPF com 11 dígitos.");
         return;
       }
-  
+
       const rlKey = `cpf-search:${digitosCpf}`;
       const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.cpfSearch);
       if (waitMs > 0) {
         setErro(`Muitas tentativas. Tente novamente em ${formatWaitTime(waitMs)}.`);
         return;
       }
-  
+
       setBuscandoCpf(true);
       setErro("");
-  
+
       try {
         let usuario: { nome_completo: string; cpf?: string } | null = null;
         const { data: usuarioData, error } = await supabase
@@ -76,14 +76,14 @@ const Login = () => {
           .select("nome_completo, cpf")
           .eq("cpf", digitosCpf)
           .maybeSingle();
-  
+
         usuario = usuarioData;
-  
+
         if (error) {
           setErro("Erro ao buscar por CPF. Tente novamente.");
           return;
         }
-  
+
         if (!usuario) {
           const cpfFormatado = formatarCpf(digitosCpf);
           const resultado = await supabase
@@ -93,13 +93,13 @@ const Login = () => {
             .maybeSingle();
           usuario = resultado.data;
         }
-  
+
         if (!usuario) {
           recordAttempt(rlKey, RATE_LIMITS.cpfSearch);
           setErro("Nenhum usuário encontrado com este CPF.");
           return;
         }
-  
+
         setModoBuscaCpf(false);
         setUsuarioEncontradoCpf(usuario);
       } catch {
@@ -113,27 +113,27 @@ const Login = () => {
       e.preventDefault();
       setErro("");
       setCarregando(true);
-  
-      const rlKey = `login:${email.trim().toLowerCase()}`;
+
+      const rlKey = `login:${nome.trim().toLowerCase()}`;
       const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.login);
       if (waitMs > 0) {
         setErro(`Muitas tentativas de login. Tente novamente em ${formatWaitTime(waitMs)}.`);
         setCarregando(false);
         return;
       }
-  
+
       try {
         const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: nome.trim(),
           password: senha,
         });
-  
+
         if (error) {
           recordAttempt(rlKey, RATE_LIMITS.login);
-          setErro("Email ou senha incorretos.");
+          setErro("Nome ou senha incorretos.");
           return;
         }
-  
+
         clearAttempts(rlKey);
         navigate("/tela-inicial");
       } catch (err: any) {
@@ -234,13 +234,13 @@ const Login = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="nome">Nome</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="Digite seu email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="nome"
+                  type="text"
+                  placeholder="Digite seu nome"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
                 />
               </div>
 
@@ -294,13 +294,13 @@ const Login = () => {
               {erro && <p className="text-sm text-destructive text-center">{erro}</p>}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="nome">Nome</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="Digite seu email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="nome"
+                  type="text"
+                  placeholder="Digite seu nome"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
                 />
               </div>
 

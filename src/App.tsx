@@ -26,8 +26,6 @@ const AnimatedRoutes = () => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
         navigate("/tela-inicial");
-      } else {
-        navigate("/login");
       }
     });
     return () => data.subscription.unsubscribe();
