@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
+import React, { memo, useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -25,7 +25,7 @@ type Aba = "pendentes" | "historico" | "perfil";
 const LIMITE_LISTA = 20;
 
 // Componente memoizado para item de encomenda pendente
-const PendenteItem = React.memo(({ encomenda }: { encomenda: any }) => {
+const PendenteItem = memo(({ encomenda }: { encomenda: any }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
       <div className="flex items-center gap-3">
@@ -46,7 +46,7 @@ const PendenteItem = React.memo(({ encomenda }: { encomenda: any }) => {
 });
 
 // Componente memoizado para item de histórico
-const HistoricoItem = React.memo(({ item }: { item: any }) => {
+const HistoricoItem = memo(({ item }: { item: any }) => {
   return (
     <div key={item.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
       <div className="flex items-center gap-3 mb-3">

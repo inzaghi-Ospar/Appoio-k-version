@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
+import React, { memo, useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -23,7 +23,7 @@ type Aba = "inicio" | "encomendas" | "perfil";
 const LIMITE_LISTA = 20;
 
 // Componente memoizado para item de encomenda - evita re-render de toda lista quando um item muda
-const EncomendaItem = React.memo(({ encomenda, jaConfirmada }: { encomenda: any; jaConfirmada: boolean }) => {
+const EncomendaItem = memo(({ encomenda, jaConfirmada }: { encomenda: any; jaConfirmada: boolean }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
       <div className="flex items-center gap-3">
