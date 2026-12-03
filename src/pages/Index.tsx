@@ -230,7 +230,7 @@ const Index = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {useMemo(() => encomendas.slice(0, encomendasPagina), [encomendas, encomendasPagina]).map((encomenda) => {
+                  {encomendas.slice(0, encomendasPagina).map((encomenda) => {
                     const jaConfirmada = historico.some((h) => h.id === encomenda.id);
 
                     return (

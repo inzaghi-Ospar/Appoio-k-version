@@ -343,7 +343,7 @@ const TelaEntregas = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {useMemo(() => pendentes.slice(0, pendentesPagina), [pendentes, pendentesPagina]).map((encomenda) => (
+                  {pendentes.slice(0, pendentesPagina).map((encomenda) => (
                     <PendenteItem key={encomenda.id} encomenda={encomenda} />
                   ))}
                   {pendentes.length > pendentesPagina && (
@@ -380,7 +380,7 @@ const TelaEntregas = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {useMemo(() => historico.slice(0, historicoPagina), [historico, historicoPagina]).map((item) => (
+                  {historico.slice(0, historicoPagina).map((item) => (
                     <HistoricoItem key={item.id} item={item} />
                   ))}
                   {historico.length > historicoPagina && (
