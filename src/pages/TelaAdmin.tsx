@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, LogOut } from "lucide-react";
@@ -36,28 +36,40 @@ const TelaAdmin = () => {
     return () => data.subscription.unsubscribe();
   }, [navigate]);
 
+  const carregarTentativas = useCallback(async () => {
+    if (!usuario) return;
+    const { data } = await supabase
+      .from("admin_tentativas")
+      .select("*")
+      .order("timestamp", { ascending: false })
+      .limit(20);
+    if (data) setTentativas(data);
+    setCarregando(false);
+  }, [usuario]);
+
   useEffect(() => {
-      if (!usuario) return;
-  
-      const carregarTentativas = async () => {
-        const { data } = await supabase
-          .from("admin_tentativas")
-          .select("*")
-          .order("timestamp", { ascending: false })
-          .limit(20);
-  
-        if (data) setTentativas(data);
-        setCarregando(false);
-      };
-  
-      carregarTentativas();
-  
-      const intervalo = setInterval(() => {
-        carregarTentativas();
-      }, 10 * 1000);
-  
-      return () => clearInterval(intervalo);
-    }, [usuario]);
+    carregarTentativas();
+
+    // Polling reduzido de 10s para 30s para economizar CPU/bateria
+    const intervalo = setInterval(carregarTentativas, 30 * 1000);
+
+    // Pausa polling quando a aba está escondida (economiza bateria)
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearInterval(intervalo);
+      } else {
+        clearInterval(intervalo);
+        setInterval(carregarTentativas, 30 * 1000);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [carregarTentativas]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();

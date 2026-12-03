@@ -64,3 +64,53 @@
 .animate-page {
   animation: page-fade-in var(--page-transition-duration) ease-out;
 }
+
+/* =========================================
+   OTIMIZAÇÕES PARA MOBILE / BAIXOS RECURSOS
+   ========================================= */
+
+/* Reduz animações para usuários que preferem menos movimento (economiza GPU) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-page,
+  .animate-spin,
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Acelera toque em mobile (remove delay de 300ms) */
+button, a, [role="button"], input, label {
+  touch-action: manipulation;
+}
+
+/* Evita re-layout em elementos que mudam de opacidade/transform */
+.will-change-transform {
+  will-change: transform;
+}
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Otimiza scroll em listas longas */
+.overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Reduz blur em backdrop para economizar GPU em celulares fracos */
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
+}
+
+/* Otimiza imagens - não escala além do necessário */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Desativa zoom de texto em rotação no iOS */
+html {
+  -webkit-text-size-adjust: 100%;
+}

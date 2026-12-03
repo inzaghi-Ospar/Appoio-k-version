@@ -11,12 +11,27 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [dyadComponentTagger(), react()],
   build: {
+    // Minificação agressiva para reduzir bundle size em celulares fracos
+    minify: "esbuild",
+    sourcemap: false, // desativa source maps em produção (economiza espaço)
     rollupOptions: {
       output: {
         manualChunks: {
           react: ["react", "react-dom"],
           supabase: ["@supabase/supabase-js"],
+          lucide: ["lucide-react"],
         },
+        // Nomes de chunk mais curtos
+        chunkFileNames: (chunkInfo) => {
+          return `js/[name]-[hash].js`;
+        },
+      },
+    },
+    // Remove console.logs e debugger em produção
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
       },
     },
   },
@@ -24,5 +39,9 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  // Otimiza dependências para pré-bundling mais rápido
+  optimizeDeps: {
+    include: ["react", "react-dom", "react-router-dom", "@supabase/supabase-js", "lucide-react"],
   },
 }));

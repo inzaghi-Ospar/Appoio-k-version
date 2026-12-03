@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -21,6 +21,27 @@ import { formatarData } from "@/lib/format";
 type Aba = "inicio" | "encomendas" | "perfil";
 
 const LIMITE_LISTA = 20;
+
+// Componente memoizado para item de encomenda - evita re-render de toda lista quando um item muda
+const EncomendaItem = React.memo(({ encomenda, jaConfirmada }: { encomenda: any; jaConfirmada: boolean }) => {
+  return (
+    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+      <div className="flex items-center gap-3">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-indigo-100 text-indigo-600">
+          <Package className="w-5 h-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">{encomenda.nome_entregador}</p>
+          <p className="text-sm text-slate-500">{encomenda.nome_destinatario}</p>
+        </div>
+      </div>
+      <div className="text-right">
+        <p className="text-xs text-slate-400">Chegou em</p>
+        <p className="text-sm font-medium text-slate-700">{formatarData(encomenda.created_at)}</p>
+      </div>
+    </div>
+  );
+});
 
 const Index = () => {
   const navigate = useNavigate();
@@ -209,34 +230,15 @@ const Index = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {encomendas.slice(0, encomendasPagina).map((encomenda) => {
+                  {useMemo(() => encomendas.slice(0, encomendasPagina), [encomendas, encomendasPagina]).map((encomenda) => {
                     const jaConfirmada = historico.some((h) => h.id === encomenda.id);
 
                     return (
-                      <div
+                      <EncomendaItem
                         key={encomenda.id}
-                        className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-indigo-100 text-indigo-600">
-                            <Package className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="font-semibold text-slate-900">
-                              {encomenda.nome_entregador}
-                            </p>
-                            <p className="text-sm text-slate-500">
-                              {encomenda.nome_destinatario}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xs text-slate-400">Chegou em</p>
-                          <p className="text-sm font-medium text-slate-700">
-                            {formatarData(encomenda.created_at)}
-                          </p>
-                        </div>
-                      </div>
+                        encomenda={encomenda}
+                        jaConfirmada={jaConfirmada}
+                      />
                     );
                   })}
                   {encomendas.length > encomendasPagina && (

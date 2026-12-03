@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -23,6 +23,51 @@ import { formatarData } from "@/lib/format";
 type Aba = "pendentes" | "historico" | "perfil";
 
 const LIMITE_LISTA = 20;
+
+// Componente memoizado para item de encomenda pendente
+const PendenteItem = React.memo(({ encomenda }: { encomenda: any }) => {
+  return (
+    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+      <div className="flex items-center gap-3">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-indigo-100 text-indigo-600">
+          <Package className="w-5 h-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">{encomenda.nome_destinatario}</p>
+          <p className="text-sm text-slate-500">Entregador: {encomenda.nome_entregador}</p>
+        </div>
+      </div>
+      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 text-xs font-medium">
+        <Clock className="w-3.5 h-3.5" />
+        Aguardando confirmação
+      </span>
+    </div>
+  );
+});
+
+// Componente memoizado para item de histórico
+const HistoricoItem = React.memo(({ item }: { item: any }) => {
+  return (
+    <div key={item.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 text-emerald-600">
+          <CheckCircle2 className="w-5 h-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">{item.nome_destinatario}</p>
+          <p className="text-sm text-slate-500">Entregador: {item.nome_entregador}</p>
+        </div>
+      </div>
+
+      <div className="space-y-1 text-sm">
+        <div className="flex items-center justify-between">
+          <span className="text-slate-400">Retirada em</span>
+          <span className="font-medium text-slate-700">{formatarData(item.retirado_em)}</span>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 const TelaEntregas = () => {
   const navigate = useNavigate();
@@ -298,29 +343,8 @@ const TelaEntregas = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {pendentes.slice(0, pendentesPagina).map((encomenda) => (
-                    <div
-                      key={encomenda.id}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-indigo-100 text-indigo-600">
-                          <Package className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-slate-900">
-                            {encomenda.nome_destinatario}
-                          </p>
-                          <p className="text-sm text-slate-500">
-                            Entregador: {encomenda.nome_entregador}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 text-xs font-medium">
-                        <Clock className="w-3.5 h-3.5" />
-                        Aguardando confirmação
-                      </span>
-                    </div>
+                  {useMemo(() => pendentes.slice(0, pendentesPagina), [pendentes, pendentesPagina]).map((encomenda) => (
+                    <PendenteItem key={encomenda.id} encomenda={encomenda} />
                   ))}
                   {pendentes.length > pendentesPagina && (
                     <button
@@ -356,34 +380,8 @@ const TelaEntregas = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {historico.slice(0, historicoPagina).map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-4 bg-slate-50 rounded-2xl border border-slate-200"
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 text-emerald-600">
-                          <CheckCircle2 className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-slate-900">
-                            {item.nome_destinatario}
-                          </p>
-                          <p className="text-sm text-slate-500">
-                            Entregador: {item.nome_entregador}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Retirada em</span>
-                          <span className="font-medium text-slate-700">
-                            {formatarData(item.retirado_em)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                  {useMemo(() => historico.slice(0, historicoPagina), [historico, historicoPagina]).map((item) => (
+                    <HistoricoItem key={item.id} item={item} />
                   ))}
                   {historico.length > historicoPagina && (
                     <button
