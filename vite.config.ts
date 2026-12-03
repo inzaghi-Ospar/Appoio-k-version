@@ -3,8 +3,8 @@ import dyadComponentTagger from "@dyad-sh/react-vite-component-tagger";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-export default defineConfig(() => ({
-  base: "/appoio/",
+export default defineConfig(({ mode }) => ({
+  base: mode === "production" ? "/appoio/" : "/",
   server: {
     host: "::",
     port: 8080,
