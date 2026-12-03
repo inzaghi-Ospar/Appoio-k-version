@@ -11,6 +11,7 @@ const TelaAdmin = lazy(() => import("./pages/TelaAdmin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 import AtualizacaoDialog from "@/components/AtualizacaoDialog";
 import { DownloadProgresso } from "@/components/DownloadProgresso";
+import InstallPrompt from "@/components/InstallPrompt";
 import { useAtualizacoes } from "@/hooks/use-atualizacoes";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -86,6 +87,7 @@ const App = () => {
           onInstalado={() => setMostrarDownload(false)}
         />
       )}
+      <InstallPrompt />
     </BrowserRouter>
   );
 };
