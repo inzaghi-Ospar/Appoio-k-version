@@ -5,6 +5,12 @@ import { Button } from "@/components/ui/button";
 const Welcome = () => {
   const navigate = useNavigate();
 
+  const handleBaixarApp = () => {
+    window.dispatchEvent(
+      new CustomEvent("iniciar-download", { detail: { url: "https://play.google.com/store/apps/details?id=com.appoio.app" } })
+    );
+  };
+
   // Removido redirecionamento automático para permitir visualização do botão "Baixar App"
   // O redirecionamento pode ser reativado posteriormente se necessário
 
@@ -14,6 +20,7 @@ const Welcome = () => {
         <Button
           type="button"
           className="w-full rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg"
+          onClick={handleBaixarApp}
         >
           <Download className="w-4 h-4 mr-2" />
           Baixar App
