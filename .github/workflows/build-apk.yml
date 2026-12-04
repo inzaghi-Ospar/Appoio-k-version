@@ -45,9 +45,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r26c
-          emulator: false
+          cmdline-tools-version: 16.0
+          packages: 'platforms;android-34 build-tools;34.0.0'
 
       # 6. Cache Gradle
       - name: Cache Gradle packages
