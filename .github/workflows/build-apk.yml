@@ -41,16 +41,13 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # 5. Setup Android SDK
+      # 5. Setup Android SDK (usando action oficial)
       - name: Setup Android SDK
-        run: |
-          mkdir -p $ANDROID_HOME/cmdline-tools
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
-          unzip -q cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
-          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
-          rm cmdline-tools.zip
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-34" "build-tools;34.0.0"
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r26c
+          emulator: false
 
       # 6. Cache Gradle
       - name: Cache Gradle packages
@@ -75,7 +72,7 @@ jobs:
 
       # 8. Instalar dependências com pnpm
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
 
       # 9. Build do app web (Vite)
       - name: Build web app
@@ -84,16 +81,29 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
-      # 10. Sincronizar Capacitor com Android
+      # 10. Inicializar Capacitor (se necessário)
+      - name: Initialize Capacitor
+        run: |
+          if [ ! -f "capacitor.config.ts" ]; then
+            npx cap init Appoio com.appoio --web-dir dist
+          fi
+          # Se aandroid/ está incompleto (sem app/ ou gradlew), remove e recria
+          if [ ! -d "android/app" ] || [ ! -f "android/gradlew" ]; then
+            echo "Android project incomplete, regenerating..."
+            rm -rf android
+            npx cap add android
+          fi
+
+      # 11. Sincronizar Capacitor com Android
       - name: Capacitor sync
         run: pnpm exec cap sync android
 
-      # 11. Build Debug APK
+      # 12. Build Debug APK
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      # 12. Upload do APK Debug como artifact
+      # 13. Upload do APK Debug como artifact
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -101,7 +111,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      # 13. Build Release APK (apenas quando criar tag v*)
+      # 14. Build Release APK (apenas quando criar tag v*)
       - name: Build Release APK
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         working-directory: android
@@ -111,7 +121,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
 
-      # 14. Upload do APK Release como artifact
+      # 15. Upload do APK Release como artifact
       - name: Upload Release APK
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
@@ -120,7 +130,7 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 90
 
-      # 15. Criar Release no GitHub (quando tag)
+      # 16. Criar Release no GitHub (quando tag)
       - name: Create GitHub Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
