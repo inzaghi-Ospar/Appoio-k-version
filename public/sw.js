@@ -1,10 +1,10 @@
-const CACHE_NAME = "appoio-v1";
+const CACHE_NAME = "appoio-v2";
 const ASSETS = [
-  "/",
-  "/index.html",
-  "/favicon.ico",
-  "/manifest.json",
-  "/placeholder.svg",
+  "./",
+  "./index.html",
+  "./favicon.ico",
+  "./manifest.json",
+  "./placeholder.svg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => {
       // Offline fallback
       if (event.request.mode === "navigate") {
-        return caches.match("/");
+        return caches.match("./");
       }
     })
   );
