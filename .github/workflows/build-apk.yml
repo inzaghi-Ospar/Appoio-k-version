@@ -41,13 +41,14 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # 5. Setup Android SDK (usando action oficial)
+      # 5. Setup Android SDK (inputs corrigidos para v3)
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r26c
-          emulator: false
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: true
+          packages: platform-tools
 
       # 6. Cache Gradle
       - name: Cache Gradle packages
@@ -87,7 +88,6 @@ jobs:
           if [ ! -f "capacitor.config.ts" ]; then
             npx cap init Appoio com.appoio --web-dir dist
           fi
-          # Se aandroid/ está incompleto (sem app/ ou gradlew), remove e recria
           if [ ! -d "android/app" ] || [ ! -f "android/gradlew" ]; then
             echo "Android project incomplete, regenerating..."
             rm -rf android
