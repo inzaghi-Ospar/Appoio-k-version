@@ -33,12 +33,12 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
-      # 4. Setup Java 17 (necessário para Gradle/Android)
-      - name: Setup Java 17
+      # 4. Setup Java 21 (necessário para Gradle/Android)
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
           cache: 'gradle'
 
       # 5. Setup Android SDK (inputs corrigidos para v3)
