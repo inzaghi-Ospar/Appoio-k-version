@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { HashRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
@@ -66,7 +66,7 @@ const App = () => {
   }, []);
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AnimatedRoutes />
       <AtualizacaoDialog
         aberto={!carregando && atualizacaoDisponivel && !dispensado}
@@ -84,7 +84,7 @@ const App = () => {
           onInstalado={() => setMostrarDownload(false)}
         />
       )}
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 
