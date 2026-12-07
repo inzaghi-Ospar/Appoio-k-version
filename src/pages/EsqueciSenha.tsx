@@ -14,8 +14,8 @@ import {
 
 const EsqueciSenha = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [erroEmail, setErroEmail] = useState("");
+  const [nomeCompleto, setNomeCompleto] = useState("");
+  const [erroNome, setErroNome] = useState("");
   const [erroGeral, setErroGeral] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -23,15 +23,16 @@ const EsqueciSenha = () => {
   const handleEnviar = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErroEmail("Email inválido.");
+    const nomeTrim = nomeCompleto.trim();
+    if (nomeTrim.length < 3) {
+      setErroNome("Digite seu nome completo (nome e sobrenome).");
       return;
     }
-    setErroEmail("");
+    setErroNome("");
     setErroGeral("");
     setCarregando(true);
 
-    const rlKey = `password-reset:${email.trim().toLowerCase()}`;
+    const rlKey = `password-reset:${nomeTrim.toLowerCase()}`;
     const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.passwordReset);
     if (waitMs > 0) {
       setErroGeral(`Muitas tentativas. Tente novamente em ${formatWaitTime(waitMs)}.`);
@@ -40,7 +41,10 @@ const EsqueciSenha = () => {
     }
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      // Usa o nome completo como email (consistente com o login/cadastro)
+      const emailParaAuth = nomeTrim;
+
+      const { error } = await supabase.auth.resetPasswordForEmail(emailParaAuth, {
         redirectTo: `${window.location.origin}/reset-senha`,
       });
 
@@ -79,7 +83,7 @@ const EsqueciSenha = () => {
           <p className="text-sm text-slate-500 mt-1">
             {enviado
               ? "Verifique sua caixa de entrada e siga as instruções"
-              : "Informe seu email para receber o link de recuperação"}
+              : "Informe seu nome completo para receber o link de recuperação"}
           </p>
         </div>
 
@@ -89,19 +93,19 @@ const EsqueciSenha = () => {
               <p className="text-sm text-destructive text-center">{erroGeral}</p>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="nomeCompleto">Nome completo</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="seu@email.com"
-                value={email}
+                id="nomeCompleto"
+                type="text"
+                placeholder="Digite seu nome completo"
+                value={nomeCompleto}
                 onChange={(e) => {
-                  setEmail(e.target.value);
-                  setErroEmail("");
+                  setNomeCompleto(e.target.value);
+                  setErroNome("");
                 }}
-                className={erroEmail ? "border-destructive" : ""}
+                className={erroNome ? "border-destructive" : ""}
               />
-              {erroEmail && <p className="text-sm text-destructive">{erroEmail}</p>}
+              {erroNome && <p className="text-sm text-destructive">{erroNome}</p>}
             </div>
 
             <Button type="submit" className="w-full rounded-full" disabled={carregando}>
@@ -111,7 +115,7 @@ const EsqueciSenha = () => {
         ) : (
           <div className="space-y-4">
             <p className="text-sm text-slate-600 text-center">
-              Se este email estiver cadastrado, você receberá um link para redefinir sua senha.
+              Se este nome estiver cadastrado, você receberá um link para redefinir sua senha.
             </p>
             <Button
               type="button"

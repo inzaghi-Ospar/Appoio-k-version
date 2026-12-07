@@ -12,13 +12,11 @@ const Cadastro = () => {
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
-  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erroNome, setErroNome] = useState("");
   const [erroTelefone, setErroTelefone] = useState("");
   const [erroCpf, setErroCpf] = useState("");
-  const [erroEmail, setErroEmail] = useState("");
   const [erroSenha, setErroSenha] = useState("");
   const [erroConfirmarSenha, setErroConfirmarSenha] = useState("");
   const [erroGeral, setErroGeral] = useState("");
@@ -54,13 +52,6 @@ const Cadastro = () => {
       setErroCpf("");
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErroEmail("Email inválido.");
-      temErro = true;
-    } else {
-      setErroEmail("");
-    }
-
     if (senha.length < 4) {
       setErroSenha("A senha deve ter no mínimo 4 caracteres.");
       setErroConfirmarSenha("");
@@ -87,8 +78,11 @@ const Cadastro = () => {
     setCarregando(true);
 
     try {
+      // Usa o nome completo como email (consistente com o login que usa 'nome' como email)
+      const emailParaAuth = nomeCompleto.trim();
+
       const { error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: emailParaAuth,
         password: senha,
         options: {
           data: {
@@ -156,22 +150,6 @@ const Cadastro = () => {
               className={erroNome ? "border-destructive" : ""}
             />
             {erroNome && <p className="text-sm text-destructive">{erroNome}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="seu@email.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setErroEmail("");
-              }}
-              className={erroEmail ? "border-destructive" : ""}
-            />
-            {erroEmail && <p className="text-sm text-destructive">{erroEmail}</p>}
           </div>
 
           <div className="space-y-2">
