@@ -70,7 +70,7 @@ O app verifica automaticamente novas versões ao iniciar. A versão atual vem do
    - `versao`: ex: `0.1.0`, `0.2.0`
    - `forcar_atualizacao`: `TRUE` para bloquear "Agora não"
    - `mensagem`: mensagem personalizada
-   - `url_download`: link do GitHub Releases (ex: `https://github.com/inzaghi-Ospar/Appoio/releases/latest`)
+   - `url_download`: link do GitHub Releases (ex: `https://github.com/inzaghi-Ospar/Appoio-k-version/releases/latest`)
 
 ### Testes locais:
 1. `npm run dev`

@@ -40,7 +40,7 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - `versao`: ex: `0.1.0`, `0.2.0`, etc.
 - `forcar_atualizacao`: `TRUE` se quiser forçar a atualização (bloqueia o "Agora não" button)
 - `mensagem`: mensagem personalizada para o usuário
-- `url_download`: link para o novo APK no GitHub Releases
+- `url_download`: link para o novo APK no GitHub Releases (ex: `https://github.com/inzaghi-Ospar/Appoio-k-version/releases/latest`)
 
 ### Como testar localmente
 

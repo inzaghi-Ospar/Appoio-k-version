@@ -68,7 +68,7 @@ export const useAtualizacoes = (versaoAtual: string) => {
         versao: data.versao,
         forcarAtualizacao: data.forcar_atualizacao || false,
         mensagem: data.mensagem || "Uma nova versão está disponível!",
-        urlDownload: data.url_download || "https://github.com/inzaghi-Ospar/Appoio/releases/latest",
+        urlDownload: data.url_download || "https://github.com/inzaghi-Ospar/Appoio-k-version/releases/latest",
       };
 
       const cmp = compararVersoes(versaoAtual, remota.versao);
