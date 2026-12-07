@@ -13,7 +13,3 @@ createRoot(rootElement).render(
     <App />
   </ErrorBoundary>
 );
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
-}
