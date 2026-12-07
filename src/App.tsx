@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from "react";
-import { HashRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
@@ -12,7 +14,6 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 import AtualizacaoDialog from "@/components/AtualizacaoDialog";
 import { DownloadProgresso } from "@/components/DownloadProgresso";
 import { useAtualizacoes } from "@/hooks/use-atualizacoes";
-import { supabase } from "@/integrations/supabase/client";
 
 const VERSAO_ATUAL = "0.1.0";
 
@@ -66,7 +67,7 @@ const App = () => {
   }, []);
 
   return (
-    <HashRouter>
+    <BrowserRouter>
       <AnimatedRoutes />
       <AtualizacaoDialog
         aberto={!carregando && atualizacaoDisponivel && !dispensado}
@@ -84,7 +85,7 @@ const App = () => {
           onInstalado={() => setMostrarDownload(false)}
         />
       )}
-    </HashRouter>
+    </BrowserRouter>
   );
 };
 

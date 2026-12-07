@@ -26,15 +26,6 @@ const Login = () => {
   const [usuarioEncontradoCpf, setUsuarioEncontradoCpf] = useState<{ nome_completo: string } | null>(null);
   const [buscandoCpf, setBuscandoCpf] = useState(false);
 
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) {
-        navigate("/tela-inicial");
-      }
-    });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
-
   const copiarNome = () => {
     if (usuarioEncontradoCpf) {
       navigator.clipboard.writeText(usuarioEncontradoCpf.nome_completo);
