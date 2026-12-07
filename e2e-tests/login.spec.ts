@@ -15,7 +15,7 @@ test("user can sign up, log in, and reach the home page", async ({ page }) => {
 
   // Fill in signup form
   await page.getByLabel("Nome completo").fill("Maria Silva");
-  await page.getByLabel("CPF").fill("12345678909");
+  await page.getByLabel("CPF").fill("11144477735");
   await page.getByLabel("Telefone (WhatsApp)").fill("21912345678");
   await page.locator("#senha").fill("testpass123");
   await page.locator("#confirmarSenha").fill("testpass123");
@@ -25,6 +25,10 @@ test("user can sign up, log in, and reach the home page", async ({ page }) => {
 
   // Submit signup
   await page.getByRole("button", { name: "Confirmar cadastro" }).click();
+
+  // Check for error messages on the page
+  const errorVisible = await page.getByText(/Erro|erro|Supabase não configurado/i).isVisible().catch(() => false);
+  console.log("Error visible:", errorVisible);
 
   // Should be redirected to login page
   await expect(page).toHaveURL("/login");
