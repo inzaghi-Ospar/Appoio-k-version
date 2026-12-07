@@ -40,13 +40,13 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - `versao`: ex: `0.1.0`, `0.2.0`, etc.
 - `forcar_atualizacao`: `TRUE` se quiser forçar a atualização (bloqueia o "Agora não" button)
 - `mensagem`: mensagem personalizada para o usuário
-- `url_download`: link para o novo APK ou Play Store
+- `url_download`: link para o novo APK no GitHub Releases
 
 ### Como testar localmente
 
 1. Rode `npm run dev` para iniciar o servidor de desenvolvimento
 2. Ao carregar o app, se a versão no Supabase for maior que `0.1.0`, o dialog aparecerá
-3. Clique em "Atualizar" para abrir a Play Store
+3. Clique em "Baixar" para abrir o GitHub Releases
 4. Clique em "Agora não" para fechar (a menos que `forcar_atualizacao` seja `TRUE`)
 
 ### Estrutura de arquivos adicionados

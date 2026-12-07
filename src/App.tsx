@@ -74,7 +74,7 @@ const App = () => {
         versaoRemota={versaoRemota || ""}
         mensagem={mensagem || "Uma nova versão está disponível!"}
         forcarAtualizacao={forcarAtualizacao || false}
-        urlDownload={urlDownloadRemoto || "https://play.google.com/store/apps/details?id=com.appoio.app"}
+        urlDownload={urlDownloadRemoto || "https://github.com/inzaghi-Ospar/Appoio/releases/latest"}
         onFechar={() => setDispensado(true)}
       />
       {mostrarDownload && (

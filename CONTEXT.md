@@ -64,18 +64,18 @@ Foram removidos os seguintes itens considerados "resíduos" (não utilizados):
 
 O app verifica automaticamente novas versões ao iniciar. A versão atual vem do `package.json` (0.1.0).
 
-### Configuração de atualizações:
+### Configuração de atualizações (GitHub Releases):
 1. Execute o script SQL `supabase-setup-atualizacoes.sql` no painel Supabase
 2. No Table Editor → `configuracoes` → edite a linha `chave = 'versao_app'`:
    - `versao`: ex: `0.1.0`, `0.2.0`
    - `forcar_atualizacao`: `TRUE` para bloquear "Agora não"
    - `mensagem`: mensagem personalizada
-   - `url_download`: link para APK ou Play Store
+   - `url_download`: link do GitHub Releases (ex: `https://github.com/inzaghi-Ospar/Appoio/releases/latest`)
 
 ### Testes locais:
 1. `npm run dev`
 2. Se versão Supabase > 0.1.0, dialog aparece
-3. "Atualizar" → abre Play Store
+3. "Baixar" → abre o link do GitHub Releases para download do APK
 4. "Agora não" → fecha (a menos que `forcar_atualizacao` seja TRUE)
 
 ## Rotas Principais
