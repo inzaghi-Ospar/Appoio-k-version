@@ -1,19 +1,14 @@
-import React, { memo, useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
+import { memo, useEffect, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Home,
   Package,
   PackageCheck,
   User,
   CheckCircle2,
-  Clock,
   Camera,
   LogOut,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import ReportarProblema from "@/components/ReportarProblema";
 import { formatarData } from "@/lib/format";

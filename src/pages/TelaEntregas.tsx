@@ -1,7 +1,6 @@
 import React, { memo, useEffect, useState, type ChangeEvent, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Package,
   PackageCheck,
   User,

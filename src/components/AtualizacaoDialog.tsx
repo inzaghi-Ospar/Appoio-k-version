@@ -1,5 +1,3 @@
-import { DownloadProgresso } from "@/components/DownloadProgresso";
-
 interface AtualizacaoDialogProps {
   aberto: boolean;
   versaoAtual: string;
