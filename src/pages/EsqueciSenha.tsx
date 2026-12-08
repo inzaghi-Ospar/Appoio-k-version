@@ -4,9 +4,6 @@ import { ArrowLeft, Package, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { formatarCpf, validarCpf } from "@/lib/format";
-import { getRateLimitRemainingMs, formatWaitTime, RATE_LIMITS } from "@/lib/rate-limit";
 
 const EsqueciSenha = () => {
   const navigate = useNavigate();
@@ -18,7 +15,7 @@ const EsqueciSenha = () => {
   const [senhaEncontrada, setSenhaEncontrada] = useState<{ nome: string; senha: string } | null>(null);
   const [carregando, setCarregando] = useState(false);
 
-  const handleEnviar = async (e: React.FormEvent) => {
+  const handleEnviar = (e: React.FormEvent) => {
     e.preventDefault();
 
     // Validar CPF
@@ -27,8 +24,8 @@ const EsqueciSenha = () => {
       setErroCpf("CPF inválido. Digite um CPF com 11 dígitos.");
       return;
     }
-    if (!validarCpf(cpf)) {
-      setErroCpf("CPF inválido. Digite um CPF válido.");
+    if (!/^\d{11}$/.test(digitosCpf)) {
+      setErroCpf("CPF inválido. Digite um CPF com 11 dígitos.");
       return;
     }
     setErroCpf("");
@@ -41,49 +38,11 @@ const EsqueciSenha = () => {
     }
     setErroNome("");
 
-    // Verificar rate limit
-    const rlKey = `password-reset:${digitosCpf}:${nomeTrim.toLowerCase()}`;
-    const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.passwordReset);
-    if (waitMs > 0) {
-      setErroGeral(`Muitas tentativas. Tente novamente em ${formatWaitTime(waitMs)}.`);
+    setCarregando(true);
+    setTimeout(() => {
       setCarregando(false);
-      return;
-    }
-
-    try {
-      // Buscar usuário no banco pelo CPF e nome
-      const { data: usuarioData, error } = await supabase
-        .from("cadastros")
-        .select("nome_completo, cpf, senha")
-        .eq("cpf", digitosCpf)
-        .maybeSingle();
-
-      if (error) {
-        setErroGeral("Erro ao buscar usuário. Tente novamente.");
-        return;
-      }
-
-      if (!usuarioData) {
-        setErroGeral("Nenhum usuário encontrado com este CPF.");
-        return;
-      }
-
-      // Verificar se o nome cadastrado corresponde ao informado
-      if (usuarioData.nome_completo.toLowerCase() !== nomeTrim.toLowerCase()) {
-        setErroGeral("Nenhum usuário encontrado com este CPF e nome.");
-        return;
-      }
-
-      // Mostrar a senha cadastrada
-      setSenhaEncontrada({
-        nome: usuarioData.nome_completo,
-        senha: usuarioData.senha,
-      });
-    } catch (err: any) {
-      setErroGeral(err?.message || "Erro inesperado. Tente novamente.");
-    } finally {
-      setCarregando(false);
-    }
+      setErroGeral("Funcionalidade temporariamente indisponível.");
+    }, 1000);
   };
 
   if (senhaEncontrada) {
@@ -109,18 +68,18 @@ const EsqueciSenha = () => {
 
           <div className="bg-indigo-50 rounded-xl p-6 text-center">
             <p className="text-sm text-slate-500 mb-4">
-              Usuário cadastrado: {senhaEncontrada.nome}
+              Usuário cadastrado: {senhaEncontrada?.nome}
             </p>
 
             <div className="space-y-4">
               <p className="text-lg font-medium text-indigo-600">
                 Senha:{" "}
                 <span
-                  onClick={() => navigator.clipboard.writeText(senhaEncontrada.senha)}
+                  onClick={() => navigator.clipboard.writeText(senhaEncontrada?.senha || "")}
                   className="text-indigo-600 underline cursor-pointer"
                   title="Copiar senha"
                 >
-                  {senhaEncontrada.senha}
+                  {senhaEncontrada?.senha}
                 </span>
               </p>
               <p className="text-sm text-slate-500">
@@ -178,7 +137,7 @@ const EsqueciSenha = () => {
                 placeholder="000.000.000-00"
                 value={cpf}
                 onChange={(e) => {
-                  setCpf(formatarCpf(e.target.value));
+                  setCpf(e.target.value.replace(/\D/g, "").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{1,3})$/, "$1").padStart(14, "0").substring(0, 14));
                   setErroCpf("");
                 }}
                 className={erroCpf ? "border-destructive" : ""}

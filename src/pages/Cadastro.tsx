@@ -4,8 +4,7 @@ import { ArrowLeft, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { formatarCpf, formatarTelefone, validarCpf, cpfParaEmail } from "@/lib/format";
+import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -21,9 +20,9 @@ const Cadastro = () => {
   const [erroConfirmarSenha, setErroConfirmarSenha] = useState("");
   const [erroGeral, setErroGeral] = useState("");
   const [carregando, setCarregando] = useState(false);
-  const [tipoUsuarioSelecionado, setTipoUsuarioSelecionado] = useState<"cliente" | "entregador" | "">("");
+  const [tipoUsuarioSelecionado, setTipoUsuarioSelecionado] = useState<"" | "cliente" | "entregador">("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     let temErro = false;
@@ -74,38 +73,11 @@ const Cadastro = () => {
 
     if (temErro) return;
 
-    setErroGeral("");
     setCarregando(true);
-
-    try {
-      // Usa o CPF como identificador (email interno gerado a partir do CPF)
-      const emailParaAuth = cpfParaEmail(cpf);
-
-      const { error } = await supabase.auth.signUp({
-        email: emailParaAuth,
-        password: senha,
-        options: {
-          data: {
-            nome_completo: nomeCompleto.trim(),
-            telefone: telefone.replace(/\D/g, ""),
-            cpf: cpf.replace(/\D/g, ""),
-            tipo_usuario: tipoUsuarioSelecionado,
-          },
-        },
-      });
-
-      if (error) {
-        console.error("Erro Supabase signup:", error);
-        setErroGeral(error.message || "Erro ao criar cadastro");
-        return;
-      }
-
-      navigate("/login");
-    } catch (err: any) {
-      setErroGeral(err?.message || "Erro inesperado. Tente novamente.");
-    } finally {
+    setTimeout(() => {
       setCarregando(false);
-    }
+      setErroGeral("Funcionalidade de cadastro temporariamente indisponível.");
+    }, 1000);
   };
 
   return (

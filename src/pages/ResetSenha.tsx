@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
 
 const ResetSenha = () => {
   const navigate = useNavigate();
@@ -15,23 +14,8 @@ const ResetSenha = () => {
   const [erroGeral, setErroGeral] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [sessaoValida, setSessaoValida] = useState(false);
 
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) {
-        setSessaoValida(true);
-      }
-    });
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setSessaoValida(true);
-    });
-
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     let temErro = false;
@@ -54,22 +38,10 @@ const ResetSenha = () => {
 
     setErroGeral("");
     setCarregando(true);
-
-    try {
-      const { error } = await supabase.auth.updateUser({ password: novaSenha });
-
-      if (error) {
-        setErroGeral(error.message || "Erro ao redefinir senha.");
-        return;
-      }
-
-      await supabase.auth.signOut();
-      navigate("/login");
-    } catch (err: any) {
-      setErroGeral(err?.message || "Erro inesperado. Tente novamente.");
-    } finally {
+    setTimeout(() => {
       setCarregando(false);
-    }
+      setErroGeral("Funcionalidade temporariamente indisponível.");
+    }, 1000);
   };
 
   return (
@@ -87,72 +59,57 @@ const ResetSenha = () => {
           </p>
         </div>
 
-        {!sessaoValida ? (
-          <div className="space-y-4">
-            <p className="text-sm text-destructive text-center">
-              Link inválido ou expirado. Solicite um novo link de recuperação.
-            </p>
-            <Button
-              type="button"
-              className="w-full rounded-full"
-              onClick={() => navigate("/esqueci-senha")}
-            >
-              Solicitar novo link
-            </Button>
-          </div>
-        ) : (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {erroGeral && (
-              <p className="text-sm text-destructive text-center">{erroGeral}</p>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="novaSenha">Nova senha</Label>
-              <div className="relative">
-                <Input
-                  id="novaSenha"
-                  type={mostrarSenha ? "text" : "password"}
-                  placeholder="Digite sua nova senha"
-                  value={novaSenha}
-                  onChange={(e) => {
-                    setNovaSenha(e.target.value);
-                    setErroSenha("");
-                  }}
-                  className={erroSenha ? "border-destructive pr-10" : "pr-10"}
-                />
-                <button
-                  type="button"
-                  onClick={() => setMostrarSenha(!mostrarSenha)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors p-1"
-                >
-                  {mostrarSenha ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                </button>
-              </div>
-              {erroSenha && <p className="text-sm text-destructive">{erroSenha}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmarSenha">Confirmar nova senha</Label>
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          {erroGeral && (
+            <p className="text-sm text-destructive text-center">{erroGeral}</p>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="novaSenha">Nova senha</Label>
+            <div className="relative">
               <Input
-                id="confirmarSenha"
-                type="password"
-                placeholder="Repita sua nova senha"
-                value={confirmarSenha}
+                id="novaSenha"
+                type={mostrarSenha ? "text" : "password"}
+                placeholder="Digite sua nova senha"
+                value={novaSenha}
                 onChange={(e) => {
-                  setConfirmarSenha(e.target.value);
-                  setErroConfirmarSenha("");
+                  setNovaSenha(e.target.value);
+                  setErroSenha("");
                 }}
-                className={erroConfirmarSenha ? "border-destructive" : ""}
+                className={erroSenha ? "border-destructive pr-10" : "pr-10"}
               />
-              {erroConfirmarSenha && (
-                <p className="text-sm text-destructive">{erroConfirmarSenha}</p>
-              )}
+              <button
+                type="button"
+                onClick={() => setMostrarSenha(!mostrarSenha)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors p-1"
+              >
+                {mostrarSenha ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </button>
             </div>
+            {erroSenha && <p className="text-sm text-destructive">{erroSenha}</p>}
+          </div>
 
-            <Button type="submit" className="w-full rounded-full" disabled={carregando}>
-              {carregando ? "Salvando..." : "Redefinir senha"}
-            </Button>
-          </form>
-        )}
+          <div className="space-y-2">
+            <Label htmlFor="confirmarSenha">Confirmar nova senha</Label>
+            <Input
+              id="confirmarSenha"
+              type="password"
+              placeholder="Repita sua nova senha"
+              value={confirmarSenha}
+              onChange={(e) => {
+                setConfirmarSenha(e.target.value);
+                setErroConfirmarSenha("");
+              }}
+              className={erroConfirmarSenha ? "border-destructive" : ""}
+            />
+            {erroConfirmarSenha && (
+              <p className="text-sm text-destructive">{erroConfirmarSenha}</p>
+            )}
+          </div>
+
+          <Button type="submit" className="w-full rounded-full" disabled={carregando}>
+            {carregando ? "Salvando..." : "Redefinir senha"}
+          </Button>
+        </form>
       </div>
     </div>
   );

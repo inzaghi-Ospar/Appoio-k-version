@@ -1,6 +1,5 @@
-import { lazy, Suspense, useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
@@ -11,25 +10,9 @@ const LoginEntregador = lazy(() => import("./pages/LoginEntregador"));
 const TelaEntregas = lazy(() => import("./pages/TelaEntregas"));
 const TelaAdmin = lazy(() => import("./pages/TelaAdmin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-import AtualizacaoDialog from "@/components/AtualizacaoDialog";
-import { DownloadProgresso } from "@/components/DownloadProgresso";
-import { useAtualizacoes } from "@/hooks/use-atualizacoes";
-
-const VERSAO_ATUAL = "0.1.0";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-
-  // Navigate based on auth state change
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) {
-        navigate("/tela-inicial");
-      }
-    });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
 
   return (
     <div className="animate-page">
@@ -52,39 +35,9 @@ const AnimatedRoutes = () => {
 };
 
 const App = () => {
-  const { atualizacaoDisponivel, versaoRemota, carregando, mensagem, forcarAtualizacao, urlDownload: urlDownloadRemoto } = useAtualizacoes(VERSAO_ATUAL);
-  const [dispensado, setDispensado] = useState(false);
-  const [mostrarDownload, setMostrarDownload] = useState(false);
-  const [urlDownload, setUrlDownload] = useState("");
-
-  useEffect(() => {
-    const handler = (e: CustomEvent) => {
-      setUrlDownload(e.detail.url);
-      setMostrarDownload(true);
-    };
-    window.addEventListener("iniciar-download", handler as EventListener);
-    return () => window.removeEventListener("iniciar-download", handler as EventListener);
-  }, []);
-
   return (
     <BrowserRouter>
       <AnimatedRoutes />
-      <AtualizacaoDialog
-        aberto={!carregando && atualizacaoDisponivel && !dispensado}
-        versaoAtual={VERSAO_ATUAL}
-        versaoRemota={versaoRemota || ""}
-        mensagem={mensagem || "Uma nova versão está disponível!"}
-        forcarAtualizacao={forcarAtualizacao || false}
-        urlDownload={urlDownloadRemoto || "https://github.com/inzaghi-Ospar/Appoio-k-version/releases/latest"}
-        onFechar={() => setDispensado(true)}
-      />
-      {mostrarDownload && (
-        <DownloadProgresso
-          url={urlDownload}
-          onFechar={() => setMostrarDownload(false)}
-          onInstalado={() => setMostrarDownload(false)}
-        />
-      )}
     </BrowserRouter>
   );
 };

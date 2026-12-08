@@ -18,7 +18,6 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: {
           react: ["react", "react-dom"],
-          supabase: ["@supabase/supabase-js"],
           lucide: ["lucide-react"],
         },
         // Nomes de chunk mais curtos
@@ -43,6 +42,6 @@ export default defineConfig(({ mode }) => ({
   },
   // Otimiza dependências para pré-bundling mais rápido
   optimizeDeps: {
-    include: ["react", "react-dom", "react-router-dom", "@supabase/supabase-js", "lucide-react"],
+    include: ["react", "react-dom", "react-router-dom", "lucide-react"],
   },
 }));

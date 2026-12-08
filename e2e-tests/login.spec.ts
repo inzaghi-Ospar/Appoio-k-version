@@ -27,7 +27,7 @@ test("user can sign up, log in, and reach the home page", async ({ page }) => {
   await page.getByRole("button", { name: "Confirmar cadastro" }).click();
 
   // Check for error messages on the page
-  const errorVisible = await page.getByText(/Erro|erro|Supabase não configurado/i).isVisible().catch(() => false);
+  const errorVisible = await page.getByText(/Erro|erro/i).isVisible().catch(() => false);
   console.log("Error visible:", errorVisible);
 
   // Should be redirected to login page
