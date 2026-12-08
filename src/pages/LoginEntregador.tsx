@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { formatarCpf } from "@/lib/format";
+import { formatarCpf, cpfParaEmail } from "@/lib/format";
 import {
   getRateLimitRemainingMs,
   recordAttempt,
@@ -16,14 +16,14 @@ import {
 
 const LoginEntregador = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [modoBuscaCpf, setModoBuscaCpf] = useState(false);
   const [cpfBusca, setCpfBusca] = useState("");
-  const [entregadorEncontradoCpf, setEntregadorEncontradoCpf] = useState<{ nome_completo: string } | null>(null);
+  const [entregadorEncontradoCpf, setEntregadorEncontradoCpf] = useState<{ nome_completo: string; cpf: string } | null>(null);
   const [buscandoCpf, setBuscandoCpf] = useState(false);
 
   useEffect(() => {
@@ -35,10 +35,10 @@ const LoginEntregador = () => {
     return () => data.subscription.unsubscribe();
   }, [navigate]);
 
-  const copiarNome = () => {
+  const copiarCpf = () => {
     if (entregadorEncontradoCpf) {
-      navigator.clipboard.writeText(entregadorEncontradoCpf.nome_completo);
-      setEmail(entregadorEncontradoCpf.nome_completo);
+      navigator.clipboard.writeText(entregadorEncontradoCpf.cpf || "");
+      setCpf(entregadorEncontradoCpf.cpf || "");
       setModoBuscaCpf(false);
       setEntregadorEncontradoCpf(null);
       setCpfBusca("");
@@ -101,7 +101,7 @@ const LoginEntregador = () => {
         }
   
         setModoBuscaCpf(false);
-        setEntregadorEncontradoCpf(entregador);
+        setEntregadorEncontradoCpf({ nome_completo: entregador.nome_completo, cpf: entregador.cpf || digitosCpf });
       } catch {
         setErro("Erro de conexão. Verifique sua internet e tente novamente.");
       } finally {
@@ -113,27 +113,30 @@ const LoginEntregador = () => {
       e.preventDefault();
       setErro("");
       setCarregando(true);
-  
-      const rlKey = `login:${email.trim().toLowerCase()}`;
+
+      const cpfDigitos = cpf.trim();
+      const email = cpfParaEmail(cpfDigitos);
+
+      const rlKey = `login:${cpfDigitos.toLowerCase()}`;
       const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.login);
       if (waitMs > 0) {
         setErro(`Muitas tentativas de login. Tente novamente em ${formatWaitTime(waitMs)}.`);
         setCarregando(false);
         return;
       }
-  
+
       try {
         const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email,
           password: senha,
         });
-  
+
         if (error) {
           recordAttempt(rlKey, RATE_LIMITS.login);
-          setErro("Email ou senha incorretos.");
+          setErro("CPF ou senha incorretos.");
           return;
         }
-  
+
         clearAttempts(rlKey);
         navigate("/tela-entregas");
       } catch (err: any) {
@@ -224,9 +227,9 @@ const LoginEntregador = () => {
                   </span>
                   <button
                     type="button"
-                    onClick={copiarNome}
+                    onClick={copiarCpf}
                     className="p-1.5 text-indigo-600 hover:text-indigo-800 transition-colors"
-                    title="Copiar nome"
+                    title="Copiar CPF"
                   >
                     <Copy className="w-4 h-4" />
                   </button>
@@ -234,13 +237,14 @@ const LoginEntregador = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="cpf">CPF</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="Digite seu email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="cpf"
+                  type="text"
+                  placeholder="000.000.000-00"
+                  value={cpf}
+                  onChange={(e) => setCpf(formatarCpf(e.target.value))}
+                  maxLength={14}
                 />
               </div>
 
@@ -294,13 +298,14 @@ const LoginEntregador = () => {
               {erro && <p className="text-sm text-destructive text-center">{erro}</p>}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="cpf">CPF</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="Digite seu email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="cpf"
+                  type="text"
+                  placeholder="000.000.000-00"
+                  value={cpf}
+                  onChange={(e) => setCpf(formatarCpf(e.target.value))}
+                  maxLength={14}
                 />
               </div>
 

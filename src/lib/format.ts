@@ -50,3 +50,8 @@ export const formatarTelefone = (valor: string): string => {
     return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
   return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
 };
+
+export const cpfParaEmail = (cpf: string): string => {
+  const digitos = cpf.replace(/\D/g, "");
+  return `${digitos}@appoio.local`;
+};

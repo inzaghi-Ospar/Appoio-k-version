@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { formatarCpf } from "@/lib/format";
+import { formatarCpf, cpfParaEmail } from "@/lib/format";
 import {
   getRateLimitRemainingMs,
   recordAttempt,
@@ -23,13 +23,13 @@ const Login = () => {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [modoBuscaCpf, setModoBuscaCpf] = useState(false);
   const [cpfBusca, setCpfBusca] = useState("");
-  const [usuarioEncontradoCpf, setUsuarioEncontradoCpf] = useState<{ nome_completo: string } | null>(null);
+  const [usuarioEncontradoCpf, setUsuarioEncontradoCpf] = useState<{ nome_completo: string; cpf: string } | null>(null);
   const [buscandoCpf, setBuscandoCpf] = useState(false);
 
   const copiarNome = () => {
     if (usuarioEncontradoCpf) {
       navigator.clipboard.writeText(usuarioEncontradoCpf.nome_completo);
-      setNome(usuarioEncontradoCpf.nome_completo);
+      setNome(usuarioEncontradoCpf.cpf);
       setModoBuscaCpf(false);
       setUsuarioEncontradoCpf(null);
       setCpfBusca("");
@@ -86,13 +86,13 @@ const Login = () => {
         }
 
         if (!usuario) {
-          recordAttempt(rlKey, RATE_LIMITS.cpfSearch);
-          setErro("Nenhum usuário encontrado com este CPF.");
-          return;
-        }
-
-        setModoBuscaCpf(false);
-        setUsuarioEncontradoCpf(usuario);
+                  recordAttempt(rlKey, RATE_LIMITS.cpfSearch);
+                  setErro("Nenhum usuário encontrado com este CPF.");
+                  return;
+                }
+        
+                setModoBuscaCpf(false);
+                setUsuarioEncontradoCpf({ nome_completo: usuario.nome_completo, cpf: usuario.cpf || cpfBusca.replace(/\D/g, "") });
       } catch {
         setErro("Erro de conexão. Verifique sua internet e tente novamente.");
       } finally {
@@ -105,7 +105,11 @@ const Login = () => {
       setErro("");
       setCarregando(true);
 
-      const rlKey = `login:${nome.trim().toLowerCase()}`;
+      // O campo "nome" agora contém o CPF (nos dois fluxos)
+      const cpf = nome.trim();
+      const email = cpfParaEmail(cpf);
+
+      const rlKey = `login:${cpf.toLowerCase()}`;
       const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.login);
       if (waitMs > 0) {
         setErro(`Muitas tentativas de login. Tente novamente em ${formatWaitTime(waitMs)}.`);
@@ -115,13 +119,13 @@ const Login = () => {
 
       try {
         const { error } = await supabase.auth.signInWithPassword({
-          email: nome.trim(),
+          email,
           password: senha,
         });
 
         if (error) {
           recordAttempt(rlKey, RATE_LIMITS.login);
-          setErro("Nome ou senha incorretos.");
+          setErro("CPF ou senha incorretos.");
           return;
         }
 
@@ -225,13 +229,14 @@ const Login = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="nome">Nome</Label>
+                <Label htmlFor="cpf">CPF</Label>
                 <Input
-                  id="nome"
+                  id="cpf"
                   type="text"
-                  placeholder="Digite seu nome"
+                  placeholder="000.000.000-00"
                   value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  onChange={(e) => setNome(formatarCpf(e.target.value))}
+                  maxLength={14}
                 />
               </div>
 
@@ -285,13 +290,14 @@ const Login = () => {
               {erro && <p className="text-sm text-destructive text-center">{erro}</p>}
 
               <div className="space-y-1.5">
-                <Label htmlFor="nome">Nome</Label>
+                <Label htmlFor="cpf">CPF</Label>
                 <Input
-                  id="nome"
+                  id="cpf"
                   type="text"
-                  placeholder="Digite seu nome"
+                  placeholder="000.000.000-00"
                   value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  onChange={(e) => setNome(formatarCpf(e.target.value))}
+                  maxLength={14}
                 />
               </div>
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
+import { formatarCpf, formatarTelefone, validarCpf, cpfParaEmail } from "@/lib/format";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -78,8 +78,8 @@ const Cadastro = () => {
     setCarregando(true);
 
     try {
-      // Usa o nome completo como email (consistente com o login que usa 'nome' como email)
-      const emailParaAuth = nomeCompleto.trim();
+      // Usa o CPF como identificador (email interno gerado a partir do CPF)
+      const emailParaAuth = cpfParaEmail(cpf);
 
       const { error } = await supabase.auth.signUp({
         email: emailParaAuth,
