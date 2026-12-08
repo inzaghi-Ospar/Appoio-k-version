@@ -1,6 +1,5 @@
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -107,37 +106,13 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-rounded-md border border-slate-200 bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+      "inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
   />
 ));
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
-
-const AlertDialogHeaderIcon = React.forwardRef<
-  React.ElementRef<typeof AlertDialogPrimitive.Icon>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Icon>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Icon
-    ref={ref}
-    className={cn("absolute left-4 top-4 h-4 w-4", className)}
-    {...props}
-  />
-));
-AlertDialogHeaderIcon.displayName = AlertDialogPrimitive.Icon.displayName;
-
-const AlertDialogFooterIcon = React.forwardRef<
-  React.ElementRef<typeof AlertDialogPrimitive.Icon>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Icon>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Icon
-    ref={ref}
-    className={cn("absolute right-4 top-4 h-4 w-4", className)}
-    {...props}
-  />
-));
-AlertDialogFooterIcon.displayName = AlertDialogPrimitive.Icon.displayName;
 
 export {
   AlertDialog,
@@ -152,6 +127,4 @@ export {
   AlertDialogDescription,
   AlertDialogAction,
   AlertDialogCancel,
-  AlertDialogHeaderIcon,
-  AlertDialogFooterIcon,
 };
