@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Package,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
 
 type Aba = "pendentes" | "historico" | "perfil";
 
@@ -23,14 +24,31 @@ const TelaEntregas = () => {
   const [mostrarConfirmacaoLogout, setMostrarConfirmacaoLogout] = useState(false);
   const [fotoPerfil, setFotoPerfil] = useState<string | null>(null);
   const [mostrarModalAdicionar, setMostrarModalAdicionar] = useState(false);
-  const [nomeBusca, setNomeBusca] = useState("");
   const [nomesSelecionados, setNomesSelecionados] = useState<string[]>([]);
+  const [encomendas, setEncomendas] = useState<any[]>([]);
+  const [nomeBusca, setNomeBusca] = useState("");
+
+  // Carregar encomendas ao montar
+  useEffect(() => {
+    const carregarEncomendas = async () => {
+      const { data, error } = await supabase
+        .from("encomendas")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (data) {
+        setEncomendas(data);
+      }
+      if (error) console.error("Erro ao carregar encomendas:", error);
+    };
+
+    carregarEncomendas();
+  }, []);
 
   const adicionarNomeLista = (nomeCompleto: string) => {
     if (!nomeCompleto.trim()) return;
     if (nomesSelecionados.includes(nomeCompleto.trim())) return;
     setNomesSelecionados([...nomesSelecionados, nomeCompleto.trim()]);
-    setNomeBusca("");
   };
 
   const removerNomeLista = (nomeRemover: string) => {
@@ -44,7 +62,8 @@ const TelaEntregas = () => {
     setFotoPerfil(objectUrl);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     navigate("/login-entregador");
   };
 
@@ -104,6 +123,33 @@ const TelaEntregas = () => {
                   Nenhuma entrega confirmada no momento.
                 </p>
               </div>
+            </div>
+          )}
+
+          {abaAtiva === "historico" && (
+            <div className="overflow-x-auto">
+              <table className="min-w-full bg-white rounded-xl shadow-sm">
+                <thead>
+                  <tr className="border-b border-slate-200">
+                    <th className="p-4 text-left text-xs font-medium text-slate-500">Destinatário</th>
+                    <th className="p-4 text-left text-xs font-medium text-slate-500">Status</th>
+                    <th className="p-4 text-left text-xs font-medium text-slate-500">Data</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {encomendas.map((encomenda) => (
+                    <tr key={encomenda.id} className="border-b border-slate-100">
+                      <td className="p-4 font-medium text-slate-900">{encomenda.nome_destinatario || "N/A"}</td>
+                      <td className="p-4">
+                        <span className={`px-2 py-1 rounded text-xs ${encomenda.status === "entregue" ? "bg-emerald-100 text-emerald-600" : "bg-indigo-100 text-indigo-600"}`}>
+                          {encomenda.status || "Pendente"}
+                        </span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-500">{encomenda.created_at ? new Date(encomenda.created_at).toLocaleDateString() : "N/A"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 
@@ -284,31 +330,6 @@ const TelaEntregas = () => {
                   Confirmar ({nomesSelecionados.length})
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {mostrarConfirmacaoLogout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setMostrarConfirmacaoLogout(false)}>
-          <div className="bg-white rounded-3xl shadow-xl p-6 w-full max-w-sm mx-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">Sair da conta?</h3>
-            <p className="text-sm text-slate-500 mb-6">Tem certeza que deseja sair da sua conta?</>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setMostrarConfirmacaoLogout(false)}
-                className="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex-1 py-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
-              >
-                Sim, sair
-              </button>
             </div>
           </div>
         </div>

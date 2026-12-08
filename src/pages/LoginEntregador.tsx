@@ -1,31 +1,70 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Package, Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Eye, EyeOff } from "lucide-react";
 
 const LoginEntregador = () => {
+  const navigate = useNavigate();
   const [cpf, setCpf] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro("");
 
-    if (!cpf || !senha) {
-      setErro("Preencha todos os campos.");
+    const digitosCpf = cpf.replace(/\D/g, "");
+    if (!digitosCpf || digitosCpf.length !== 11) {
+      setErro("CPF inválido. Digite um CPF com 11 dígitos.");
       return;
     }
 
     setCarregando(true);
-    setTimeout(() => {
+
+    try {
+      // Buscar usuário no cadastros pelo CPF
+      const { data, error } = await supabase
+        .from("cadastros")
+        .select("*")
+        .eq("cpf", digitosCpf)
+        .single();
+
+      if (error || !data) {
+        setErro("CPF não encontrado no sistema.");
+        setCarregando(false);
+        return;
+      }
+
+      // Verificar se é entregador
+      if (data.tipo_usuario !== "entregador") {
+        setErro("Este CPF está cadastrado como cliente, não como entregador.");
+        setCarregando(false);
+        return;
+      }
+
+      // Tentar login com senha (usando o CPF como email)
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: cpf,
+        password: senha,
+      });
+
+      if (authError) {
+        setErro("Senha incorreta.");
+        setCarregando(false);
+        return;
+      }
+
       setCarregando(false);
-      setErro("Funcionalidade de login temporariamente indisponível.");
-    }, 1000);
+      navigate("/tela-entregas");
+    } catch (err) {
+      setCarregando(false);
+      setErro("Houve um erro de conexão. Tente novamente.");
+    }
   };
 
   return (
@@ -71,10 +110,9 @@ const LoginEntregador = () => {
               />
               <button
                 type="button"
-                onClick={() => setMostrarSenha((v) => !v)}
+                onClick={() => setMostrarSenha(!mostrarSenha)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
                 aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                tabIndex={-1}
               >
                 {mostrarSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -84,42 +122,20 @@ const LoginEntregador = () => {
           <Button type="submit" className="w-full rounded-full" disabled={carregando}>
             {carregando ? "Entrando..." : "Entrar"}
           </Button>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              onClick={() => (window.location.href = "/login")}
-            >
-              Voltar
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full border-indigo-600 text-indigo-600 hover:bg-indigo-50"
-              onClick={() => (window.location.href = "/login")}
-            >
-              Login Normal
-            </Button>
-          </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full text-sm text-slate-500 hover:text-slate-800"
-            onClick={() => (window.location.href = "/esqueci-senha")}
-          >
-            Esqueceu sua senha?
-          </Button>
         </form>
 
         <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
             Já tem conta?{" "}
-            <Link to="/login" className="text-indigo-600">
-              Entrar
-            </Link>
+            <a href="/login" className="text-indigo-600">
+              Entrar como cliente
+            </a>
+          </p>
+          <p className="text-sm text-slate-500 mt-2">
+            Ainda não tem conta?{" "}
+            <a href="/cadastro" className="text-indigo-600">
+              Cadastre-se
+            </a>
           </p>
         </div>
       </div>

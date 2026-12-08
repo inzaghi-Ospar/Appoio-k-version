@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { AtualizacaoDialog } from "@/components/AtualizacaoDialog";
+import { useAtualizacoes } from "@/hooks/use-atualizacoes";
 
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
@@ -9,6 +11,7 @@ const Welcome = lazy(() => import("./pages/Welcome"));
 const LoginEntregador = lazy(() => import("./pages/LoginEntregador"));
 const TelaEntregas = lazy(() => import("./pages/TelaEntregas"));
 const TelaAdmin = lazy(() => import("./pages/TelaAdmin"));
+const ResetSenha = lazy(() => import("./pages/ResetSenha"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const AnimatedRoutes = () => {
@@ -24,6 +27,7 @@ const AnimatedRoutes = () => {
           <Route path="/tela-entregas" element={<TelaEntregas />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+          <Route path="/reset-senha" element={<ResetSenha />} />
           <Route path="/tela-inicial" element={<Index />} />
           <Route path="/tela-admin" element={<TelaAdmin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
@@ -35,9 +39,22 @@ const AnimatedRoutes = () => {
 };
 
 const App = () => {
+  const [versaoAtual] = useState("0.1.0");
+  const { mostrarDialog, setMostrarDialog, versaoInfo, carregando } = useAtualizacoes(versaoAtual);
+
   return (
     <BrowserRouter>
       <AnimatedRoutes />
+      {!carregando && versaoInfo && (
+        <AtualizacaoDialog
+          open={mostrarDialog}
+          onOpenChange={setMostrarDialog}
+          versao={versaoInfo.versao}
+          forcarAtualizacao={versaoInfo.forcar_atualizacao}
+          mensagem={versaoInfo.mensagem}
+          urlDownload={versaoInfo.url_download}
+        />
+      )}
     </BrowserRouter>
   );
 };

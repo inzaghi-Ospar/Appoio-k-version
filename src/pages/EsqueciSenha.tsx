@@ -4,6 +4,7 @@ import { ArrowLeft, Package, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 const EsqueciSenha = () => {
   const navigate = useNavigate();
@@ -11,26 +12,19 @@ const EsqueciSenha = () => {
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [erroCpf, setErroCpf] = useState("");
   const [erroNome, setErroNome] = useState("");
-  const [erroGeral, setErroGeral] = useState("");
-  const [senhaEncontrada, setSenhaEncontrada] = useState<{ nome: string; senha: string } | null>(null);
+  const [emailEnviado, setEmailEnviado] = useState<{ nome: string } | null>(null);
   const [carregando, setCarregando] = useState(false);
 
-  const handleEnviar = (e: React.FormEvent) => {
+  const handleEnviar = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validar CPF
     const digitosCpf = cpf.replace(/\D/g, "");
     if (!digitosCpf || digitosCpf.length !== 11) {
       setErroCpf("CPF inválido. Digite um CPF com 11 dígitos.");
       return;
     }
-    if (!/^\d{11}$/.test(digitosCpf)) {
-      setErroCpf("CPF inválido. Digite um CPF com 11 dígitos.");
-      return;
-    }
     setErroCpf("");
 
-    // Validar nome
     const nomeTrim = nomeCompleto.trim();
     if (nomeTrim.length < 3) {
       setErroNome("Digite seu nome completo (nome e sobrenome).");
@@ -39,13 +33,50 @@ const EsqueciSenha = () => {
     setErroNome("");
 
     setCarregando(true);
-    setTimeout(() => {
+
+    try {
+      const { data, error } = await supabase
+        .from("cadastros")
+        .select("*")
+        .eq("cpf", digitosCpf)
+        .single();
+
+      if (error || !data) {
+        setErroCpf("CPF não encontrado no sistema.");
+        setCarregando(false);
+        return;
+      }
+
+      if (data.nome_completo.toLowerCase() !== nomeTrim.toLowerCase()) {
+        setErroNome("Nome não corresponde ao CPF informado.");
+        setCarregando(false);
+        return;
+      }
+
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        data.email || cpf,
+        {
+          redirectTo: new URL("/reset-senha", window.location.origin).href,
+        }
+      );
+
+      if (resetError) {
+        console.error("Erro ao resetar senha:", resetError);
+        setErroCpf("Erro ao processar a solicitação.");
+        setCarregando(false);
+        return;
+      }
+
+      setEmailEnviado({ nome: data.nome_completo });
+    } catch (err) {
+      console.error("Erro ao recuperar senha:", err);
+      setErroCpf("Erro ao processar a solicitação.");
+    } finally {
       setCarregando(false);
-      setErroGeral("Funcionalidade temporariamente indisponível.");
-    }, 1000);
+    }
   };
 
-  if (senhaEncontrada) {
+  if (emailEnviado) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F4F1EC] p-4">
         <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-8">
@@ -62,39 +93,26 @@ const EsqueciSenha = () => {
               <Mail className="w-7 h-7" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Senha Encontrada
+              Email Enviado
             </h1>
           </div>
 
           <div className="bg-indigo-50 rounded-xl p-6 text-center">
             <p className="text-sm text-slate-500 mb-4">
-              Usuário cadastrado: {senhaEncontrada?.nome}
+              Usuário cadastrado: {emailEnviado.nome}
             </p>
-
-            <div className="space-y-4">
-              <p className="text-lg font-medium text-indigo-600">
-                Senha:{" "}
-                <span
-                  onClick={() => navigator.clipboard.writeText(senhaEncontrada?.senha || "")}
-                  className="text-indigo-600 underline cursor-pointer"
-                  title="Copiar senha"
-                >
-                  {senhaEncontrada?.senha}
-                </span>
-              </p>
-              <p className="text-sm text-slate-500">
-                Copie a senha acima ou anote-a. Para segurança, recomenda-se alterar a senha no próximo login.
-              </p>
-            </div>
-
-            <Button
-              type="button"
-              className="w-full rounded-full"
-              onClick={() => navigate("/login")}
-            >
-              Fazer login
-            </Button>
+            <p className="text-sm text-slate-500">
+              Enviamos um email para redefinir sua senha. Verifique sua caixa de entrada.
+            </p>
           </div>
+
+          <Button
+            type="button"
+            className="w-full rounded-full mt-6"
+            onClick={() => navigate("/login")}
+          >
+            Fazer login
+          </Button>
         </div>
       </div>
     );
@@ -124,11 +142,10 @@ const EsqueciSenha = () => {
         </div>
 
         <form className="space-y-4" onSubmit={handleEnviar}>
-          {erroGeral && (
-            <p className="text-sm text-destructive text-center">{erroGeral}</p>
-          )}
+          {erroCpf && <p className="text-sm text-destructive text-center">{erroCpf}</p>}
+          {erroNome && <p className="text-sm text-destructive text-center">{erroNome}</p>}
+
           <div className="space-y-4">
-            {/* Campo CPF */}
             <div className="space-y-2">
               <Label htmlFor="cpf">CPF</Label>
               <Input
@@ -137,15 +154,12 @@ const EsqueciSenha = () => {
                 placeholder="000.000.000-00"
                 value={cpf}
                 onChange={(e) => {
-                  setCpf(e.target.value.replace(/\D/g, "").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{1,3})$/, "$1").padStart(14, "0").substring(0, 14));
+                  setCpf(e.target.value.replace(/\D/g, ""));
                   setErroCpf("");
                 }}
-                className={erroCpf ? "border-destructive" : ""}
               />
-              {erroCpf && <p className="text-sm text-destructive">{erroCpf}</p>}
             </div>
 
-            {/* Campo Nome */}
             <div className="space-y-2">
               <Label htmlFor="nomeCompleto">Nome completo</Label>
               <Input
@@ -157,13 +171,11 @@ const EsqueciSenha = () => {
                   setNomeCompleto(e.target.value);
                   setErroNome("");
                 }}
-                className={erroNome ? "border-destructive" : ""}
               />
-              {erroNome && <p className="text-sm text-destructive">{erroNome}</p>}
             </div>
 
             <Button type="submit" className="w-full rounded-full" disabled={carregando}>
-              {carregando ? "Buscando..." : "Mostrar senha"}
+              {carregando ? "Enviando..." : "Enviar email de recuperação"}
             </Button>
           </div>
         </form>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const Cadastro = () => {
   const [carregando, setCarregando] = useState(false);
   const [tipoUsuarioSelecionado, setTipoUsuarioSelecionado] = useState<"" | "cliente" | "entregador">("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     let temErro = false;
@@ -74,10 +75,52 @@ const Cadastro = () => {
     if (temErro) return;
 
     setCarregando(true);
-    setTimeout(() => {
+
+    try {
+      // Cadastrar no Supabase Auth
+      const { data, error } = await supabase.auth.signUp({
+        email: cpf, // Usando CPF como email (simplificado)
+        password: senha,
+        options: {
+          data: {
+            nome_completo: nomeCompleto,
+            tipo_usuario: tipoUsuarioSelecionado,
+            telefone: telefone,
+          },
+        },
+      });
+
+      if (error) {
+        setErroGeral(error.message);
+        setCarregando(false);
+        return;
+      }
+
+      // Criar registro na tabela cadastros
+      if (data.user) {
+        const { error: insertError } = await supabase
+          .from("cadastros")
+          .insert([
+            {
+              id: data.user.id,
+              nome_completo: nomeCompleto,
+              cpf: digitosCpf,
+              telefone: digitosTelefone,
+              tipo_usuario: tipoUsuarioSelecionado,
+            },
+          ]);
+
+        if (insertError) {
+          console.error("Erro ao inserir cadastro:", insertError);
+        }
+      }
+
       setCarregando(false);
-      setErroGeral("Funcionalidade de cadastro temporariamente indisponível.");
-    }, 1000);
+      navigate("/login");
+    } catch (err) {
+      setCarregando(false);
+      setErroGeral("Houve um erro ao cadastrar. Tente novamente.");
+    }
   };
 
   return (

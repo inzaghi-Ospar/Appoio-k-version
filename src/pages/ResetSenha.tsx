@@ -4,6 +4,7 @@ import { Eye, EyeOff, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 const ResetSenha = () => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const ResetSenha = () => {
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     let temErro = false;
@@ -38,10 +39,24 @@ const ResetSenha = () => {
 
     setErroGeral("");
     setCarregando(true);
-    setTimeout(() => {
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: novaSenha,
+      });
+
+      if (error) {
+        setErroGeral("Erro ao redefinir senha. Tente novamente.");
+        setCarregando(false);
+        return;
+      }
+
       setCarregando(false);
-      setErroGeral("Funcionalidade temporariamente indisponível.");
-    }, 1000);
+      navigate("/login");
+    } catch (err) {
+      setCarregando(false);
+      setErroGeral("Houve um erro de conexão. Tente novamente.");
+    }
   };
 
   return (
@@ -63,6 +78,7 @@ const ResetSenha = () => {
           {erroGeral && (
             <p className="text-sm text-destructive text-center">{erroGeral}</p>
           )}
+
           <div className="space-y-2">
             <Label htmlFor="novaSenha">Nova senha</Label>
             <div className="relative">
