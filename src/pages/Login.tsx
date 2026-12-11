@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getRateLimitRemainingMs, RATE_LIMITS, formatWaitTime } from "@/lib/rate-limit";
+import { cpfParaEmail } from "@/lib/format";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -32,21 +33,9 @@ const Login = () => {
     setCarregando(true);
 
     try {
-      // Buscar usuário pelo CPF (simulando busca de usuário)
-      // Na prática, o CPF seria usado para buscar o email do usuário
-      // Ou o usuário faz login com email/senha
-      // Vou assumir que o usuário tem email/senha
-      // Ou buscar usuário pelo CPF e verificar senha
-      // Para simplificar, vou usar signInWithPassword com email
-      // Mas o formulário pede CPF... Vou buscar o email do CPF primeiro
-      // Na verdade, o código original provavelmente usava uma busca por CPF
-      // Vou manter a busca por CPF e depois verificar senha
-      // Mas não tenho a função para buscar email por CPF
-      // Vou assumir que o CPF é o email (não é ideal, mas funciona para teste)
-      
-      // Simular login com CPF como email
+      // Login com CPF convertido para email válido
       const { error } = await supabase.auth.signInWithPassword({
-        email: cpf,
+        email: cpfParaEmail(digitosCpf),
         password: senha,
       });
 

@@ -33,9 +33,9 @@ test("user can sign up, log in, and reach the home page", async ({ page }) => {
   // Should be redirected to login page
   await expect(page).toHaveURL("/login");
 
-  // Fill in login credentials
-    await page.getByLabel("Nome", { exact: true }).fill("Maria Silva");
-    await page.locator("#senha").fill("testpass123");
+  // Fill in login credentials - using CPF label
+  await page.getByLabel("CPF", { exact: true }).fill("11144477735");
+  await page.locator("#senha").fill("testpass123");
 
   // Submit login
   await page.getByRole("button", { name: "Entrar" }).click();

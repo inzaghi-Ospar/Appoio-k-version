@@ -4,7 +4,7 @@ import { ArrowLeft, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
+import { formatarCpf, formatarTelefone, validarCpf, cpfParaEmail } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 
 const Cadastro = () => {
@@ -79,7 +79,7 @@ const Cadastro = () => {
     try {
       // Cadastrar no Supabase Auth
       const { data, error } = await supabase.auth.signUp({
-        email: cpf, // Usando CPF como email (simplificado)
+        email: cpfParaEmail(digitosCpf), // Usando CPF para gerar email válido
         password: senha,
         options: {
           data: {
