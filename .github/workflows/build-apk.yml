@@ -101,7 +101,7 @@ jobs:
       # 12. Build Debug APK
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew --no-daemon assembleDebug
 
       # 13. Upload do APK Debug como artifact
       - name: Upload Debug APK
@@ -115,7 +115,7 @@ jobs:
       - name: Build Release APK
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew --no-daemon assembleRelease
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
