@@ -70,7 +70,7 @@ const Login = () => {
               value={cpf}
               onChange={(e) => setCpf(e.target.value)}
               className="w-full p-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              maxLength="14"
+              maxLength={14}
             />
           </div>
 

@@ -1,6 +1,5 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 
 export interface UpdateInfo {
   version: string;
@@ -97,20 +96,10 @@ export class UpdateService {
         encoding: Encoding.UTF8,
       });
 
-      // Compartilhar/instalar APK
-      const fileUri = await Filesystem.getUri({
-        path: fileName,
-        directory: Directory.Documents,
-      });
-
-      await Share.share({
-        title: 'Appoio - Nova versão',
-        text: `Versão ${updateInfo.version} disponível`,
-        url: fileUri.uri,
-        dialogTitle: 'Instalar atualização',
-      });
-
-      return true;
+      // No web, apenas abre o link (Share não está disponível)
+            window.open(updateInfo.downloadUrl, '_blank');
+      
+            return true;
     } catch (error) {
       console.error('Erro ao baixar/instalar atualização:', error);
       this.downloadStatus = 'error';

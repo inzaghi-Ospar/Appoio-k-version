@@ -52,7 +52,7 @@ const Index = () => {
   useEffect(() => {
     if (usuario?.tipo_usuario === "cliente") {
       const carregarEncomenda = async () => {
-        const { data: { data: encomendas } } = await supabase
+        const { data: encomendas } = await supabase
           .from("encomendas")
           .select("*")
           .eq("cliente_id", usuario.id)

@@ -9,7 +9,6 @@ const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
-const AlertDialogClose = AlertDialogPrimitive.Close;
 
 const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
@@ -119,7 +118,6 @@ export {
   AlertDialogPortal,
   AlertDialogOverlay,
   AlertDialogTrigger,
-  AlertDialogClose,
   AlertDialogContent,
   AlertDialogHeader,
   AlertDialogFooter,
