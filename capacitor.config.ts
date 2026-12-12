@@ -5,8 +5,8 @@ const config: CapacitorConfig = {
   appName: "Appoio",
   webDir: "dist",
   server: {
-    androidScheme: "https",
-    iosScheme: "https",
+    androidScheme: "http",
+    iosScheme: "http",
   },
   plugins: {
     Filesystem: {
