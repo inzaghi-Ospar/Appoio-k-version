@@ -61,3 +61,30 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - O hook `useAtualizacoes` recebe a versão atual como parâmetro
 - Se quiser usar um endpoint externo em vez do Supabase, basta modificar o hook
 - O dialog pode ser removido se não desejado (apenas remova o componente do App.tsx)
+
+---
+
+## 🔧 Correções e Contexto Atuais (para próxima geração)
+
+### Correções de TypeScript aplicadas
+
+1. **`src/components/ui/alert-dialog.tsx`** — Removido `AlertDialogPrimitive.Close` (não existe no Radix UI). Removida a constante `AlertDialogClose` e sua exportação.
+2. **`src/pages/Index.tsx`** — Corrigido destructuring: `const { data: encomendas }` em vez de `const { data: { data: encomendas } }`.
+3. **`src/pages/Login.tsx`** — Corrigido `maxLength="14"` para `maxLength={14}` (string → number).
+4. **`src/pages/LoginEntregador.tsx`** — Adicionado `Package` ao import de `lucide-react`.
+5. **`src/services/update-service.ts`** — Removido import de `@capacitor/share` (módulo não encontrado). Substituído `Share.share()` por `window.open(updateInfo.downloadUrl, '_blank')`.
+
+### Workflow de build APK (`.github/workflows/build-apk.yml`)
+
+- Dispara em push para `main`/`master`, tags `v*` e `workflow_dispatch`
+- **Debug APK**: gerado em todo push para main/master, disponível como artifact por 30 dias
+- **Release APK**: gerado apenas em tags `v*`, anexado ao GitHub Release
+- Segredos necessários para Release: `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`
+- Para baixar: vá em **Actions** → workflow "Build Android APK" → **Artifacts**
+
+### Sistema de Atualizações (In-App Updates)
+
+- Versão atual: `0.1.0` (conforme `package.json`)
+- Tabela `configuracoes` no Supabase com chave `versao_app`
+- Arquivos: `src/hooks/use-atualizacoes.ts`, `src/components/AtualizacaoDialog.tsx`, `supabase-setup-atualizacoes.sql`
+- Para lançar nova versão: editar `versao_app` no Supabase Table Editor com `versao`, `forcar_atualizacao`, `mensagem`, `url_download`
