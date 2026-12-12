@@ -1,7 +1,5 @@
-const CACHE_NAME = "appoio-v2";
+const CACHE_NAME = "appoio-v3";
 const ASSETS = [
-  "./",
-  "./index.html",
   "./favicon.ico",
   "./manifest.json",
   "./placeholder.svg",
@@ -26,21 +24,66 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+
+  // Nunca cachear HTML nem chamadas de API — evita tela branca com cache antigo
+  if (
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.hostname.includes("supabase.co")
+  ) {
+    event.respondWith(fetch(event.request).catch(() => caches.match("./index.html")));
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
-        if (response.ok) {
+        if (response.ok && event.request.method === "GET") {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return response;
       });
-    }).catch(() => {
-      // Offline fallback
-      if (event.request.mode === "navigate") {
-        return caches.match("./");
+    })
+  );
+});
+
+// Recebe push do servidor (Supabase Edge Function / web-push)
+self.addEventListener("push", (event) => {
+  let data = { title: "Appoio", body: "Você tem uma novidade!", url: "./" };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch (e) {
+    // payload não é JSON — usa o texto puro
+    if (event.data) data.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "./favicon.ico",
+      badge: "./favicon.ico",
+      data: { url: data.url },
+    })
+  );
+});
+
+// Clique na notificação: foca a aba aberta ou abre uma nova
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
       }
+      return self.clients.openWindow(targetUrl);
     })
   );
 });

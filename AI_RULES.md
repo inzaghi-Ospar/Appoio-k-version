@@ -88,3 +88,28 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - Tabela `configuracoes` no Supabase com chave `versao_app`
 - Arquivos: `src/hooks/use-atualizacoes.ts`, `src/components/AtualizacaoDialog.tsx`, `supabase-setup-atualizacoes.sql`
 - Para lançar nova versão: editar `versao_app` no Supabase Table Editor com `versao`, `forcar_atualizacao`, `mensagem`, `url_download`
+
+### 📲 PWA + Web Push Notifications (alternativa ao APK)
+
+O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na tela inicial. Notificações push funcionam via Web Push API.
+
+**Arquivos:**
+- `public/sw.js` — Service worker (cache + handlers `push`/`notificationclick`). **Nunca cachear HTML** (causa tela branca com cache antigo)
+- `public/manifest.json` — Ícones 192/512 obrigatórios (`icon-192.png`, `icon-512.png` em `public/`)
+- `src/lib/push-notifications.ts` — `registerServiceWorker()`, `subscribeToPush()`, `unsubscribeFromPush()`, `isSubscribed()`
+- `src/components/AtivarNotificacoes.tsx` — Botão na tela inicial (`src/pages/Index.tsx`)
+- `supabase/functions/send-push/index.ts` — Edge Function que envia push (exige `Authorization: Bearer <SERVICE_ROLE_KEY>`)
+- Tabela `push_subscriptions` (id, user_id, endpoint UNIQUE, subscription JSONB, user_agent) com RLS
+
+**Configuração necessária (manual):**
+1. Gerar chaves VAPID: `npx web-push generate-vapid-keys`
+2. `VITE_VAPID_PUBLIC_KEY` no `.env` local + Vercel (Settings → Environment Variables)
+3. `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` nos secrets da Edge Function `send-push`
+4. Ícones PNG 192x192 e 512x512 em `public/`
+
+**Limitações:**
+- Push no navegador exige **HTTPS** (Vercel já fornece)
+- **iPhone/iPad**: push só funciona se o PWA for instalado na tela inicial (iOS 16.4+)
+- Android/Chrome: funciona direto após aceitar a permissão
+
+**Router:** `src/App.tsx` usa `HashRouter` (não `BrowserRouter`) — necessário para funcionar dentro do WebView do Capacitor e como PWA sem servidor de fallback.

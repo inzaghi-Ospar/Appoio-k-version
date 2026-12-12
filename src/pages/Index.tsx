@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
 
 interface Usuario {
   id: string;
@@ -111,6 +112,10 @@ const Index = () => {
               Entrar
             </Link>
           </div>
+
+          <div className="mt-6">
+            <AtivarNotificacoes />
+          </div>
         </div>
       ) : (
         <div className="w-full max-w-2xl mt-8">
@@ -131,6 +136,10 @@ const Index = () => {
             >
               Entrar
             </Link>
+          </div>
+
+          <div className="mt-6">
+            <AtivarNotificacoes />
           </div>
         </div>
       )}
