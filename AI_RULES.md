@@ -113,3 +113,49 @@ O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na t
 - Android/Chrome: funciona direto após aceitar a permissão
 
 **Router:** `src/App.tsx` usa `HashRouter` (não `BrowserRouter`) — necessário para funcionar dentro do WebView do Capacitor e como PWA sem servidor de fallback.
+
+---
+
+## 📝 Estado atual do projeto (atualizado nesta sessão)
+
+### O que foi feito
+
+1. **Correções de TypeScript** (5 erros) — ver seção acima
+2. **Workflow APK** (`.github/workflows/build-apk.yml`) — corrigido: indentação YAML, `--no-daemon` antes da task, `pnpm exec cap` em vez de `npx cap`, step de verificação de assets
+3. **PWA + Push Notifications** — implementado completo:
+   - `public/sw.js` reescrito (handlers `push`/`notificationclick`, nunca cacheia HTML)
+   - `src/lib/push-notifications.ts` criado
+   - `src/components/AtivarNotificacoes.tsx` criado e adicionado em `src/pages/Index.tsx`
+   - Tabela `push_subscriptions` criada no Supabase com RLS
+   - Edge Function `supabase/functions/send-push/index.ts` criada
+   - Ícones SVG criados: `public/icon-192.svg`, `public/icon-512.svg` (tema indigo `#6366F1`, ícone de pacote)
+   - `public/manifest.json` atualizado com os ícones SVG
+   - `vercel.json` atualizado (headers pro `sw.js` sem cache + manifest)
+   - `VITE_VAPID_PUBLIC_KEY` adicionada no `.env` local
+   - `src/App.tsx`: `BrowserRouter` → `HashRouter`
+
+### ⚠️ Problema em aberto: APK com tela branca
+
+- O app funciona no navegador, mas o APK gerado pelo GitHub Actions abre com **tela branca** no celular
+- Causas prováveis já tratadas: cache do service worker, `BrowserRouter`, assets não copiados
+- **Se persistir:** pedir pro usuário rodar `unzip -l app-debug.apk | grep assets/public` e/ou ver erros via `chrome://inspect` com celular conectado via USB
+- **Decisão do usuário:** migrar pra PWA (web app instalável) em vez de APK — push notifications via Web Push API
+
+### 🔑 Chaves VAPID (NÃO commitar a private!)
+
+- **Public Key:** já está no `.env` local como `VITE_VAPID_PUBLIC_KEY` (o `.env` está no `.gitignore`)
+- **Private Key:** NUNCA salvar em arquivo no repo (nem ZIP com senha — senha fraca é quebrável). Deve ficar só nos Secrets do Supabase
+- ⚠️ A private key foi colada no chat — recomendar gerar par novo após tudo funcionando
+
+### 📋 Pendências do usuário (só ele pode fazer)
+
+1. **Supabase → Edge Functions → `send-push` → Secrets:** adicionar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (mailto:...)
+2. **Vercel → Settings → Environment Variables:** adicionar `VITE_VAPID_PUBLIC_KEY`
+3. **Deploy:** `git push origin main` (Vercel faz deploy automático)
+4. **Testar:** abrir no Chrome do celular → "Ativar notificações" → aceitar permissão
+
+### Próximos passos sugeridos
+
+- Testar o push ponta a ponta após o deploy
+- Se o APK continuar com tela branca, diagnosticar com `chrome://inspect` ou logs do `adb logcat`
+- Considerar gerar par VAPID novo (chave atual circulou no chat)
