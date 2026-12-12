@@ -42,13 +42,13 @@ jobs:
           cache: 'gradle'
 
       # 5. Setup Android SDK (inputs corrigidos para v3)
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 12266719
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: true
-          packages: platform-tools
+            - name: Setup Android SDK
+              uses: android-actions/setup-android@v3
+              with:
+                cmdline-tools-version: 12266719
+                accept-android-sdk-licenses: true
+                log-accepted-android-sdk-licenses: true
+                packages: platform-tools
 
       # 6. Cache Gradle
       - name: Cache Gradle packages
@@ -72,8 +72,8 @@ jobs:
             ${{ runner.os }}-pnpm-store-
 
       # 8. Instalar dependências com pnpm
-      - name: Install dependencies
-        run: pnpm install
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
       # 9. Build do app web (Vite)
       - name: Build web app
