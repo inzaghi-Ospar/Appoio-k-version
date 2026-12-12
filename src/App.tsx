@@ -1,8 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AtualizacaoDialog } from "@/components/AtualizacaoDialog";
-import { useAtualizacoes } from "@/hooks/use-atualizacoes";
-
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
@@ -39,22 +36,9 @@ const AnimatedRoutes = () => {
 };
 
 const App = () => {
-  const [versaoAtual] = useState("0.1.0");
-  const { mostrarDialog, setMostrarDialog, versaoInfo, carregando } = useAtualizacoes(versaoAtual);
-
   return (
     <HashRouter>
       <AnimatedRoutes />
-      {!carregando && versaoInfo && (
-        <AtualizacaoDialog
-          open={mostrarDialog}
-          onOpenChange={setMostrarDialog}
-          versao={versaoInfo.versao}
-          forcarAtualizacao={versaoInfo.forcar_atualizacao}
-          mensagem={versaoInfo.mensagem}
-          urlDownload={versaoInfo.url_download}
-        />
-      )}
     </HashRouter>
   );
 };
