@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AtualizacaoDialog } from "@/components/AtualizacaoDialog";
 import { useAtualizacoes } from "@/hooks/use-atualizacoes";
 
@@ -43,7 +43,7 @@ const App = () => {
   const { mostrarDialog, setMostrarDialog, versaoInfo, carregando } = useAtualizacoes(versaoAtual);
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AnimatedRoutes />
       {!carregando && versaoInfo && (
         <AtualizacaoDialog
@@ -55,7 +55,7 @@ const App = () => {
           urlDownload={versaoInfo.url_download}
         />
       )}
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 

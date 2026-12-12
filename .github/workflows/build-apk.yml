@@ -86,17 +86,29 @@ jobs:
       - name: Initialize Capacitor
         run: |
           if [ ! -f "capacitor.config.ts" ]; then
-            npx cap init Appoio com.appoio --web-dir dist
+            pnpm exec cap init Appoio com.appoio --web-dir dist
           fi
           if [ ! -d "android/app" ] || [ ! -f "android/gradlew" ]; then
             echo "Android project incomplete, regenerating..."
             rm -rf android
-            npx cap add android
+            pnpm exec cap add android
           fi
 
       # 11. Sincronizar Capacitor com Android
       - name: Capacitor sync
         run: pnpm exec cap sync android
+
+      # 11b. Verificar se os assets foram copiados (debug)
+      - name: Verify web assets copied
+        run: |
+          echo "=== Verificando dist/ ==="
+          ls -la dist/ || echo "ERRO: dist/ não existe!"
+          echo ""
+          echo "=== Verificando assets no Android ==="
+          ls -la android/app/src/main/assets/public/ || echo "ERRO: assets não copiados!"
+          echo ""
+          echo "=== Verificando index.html ==="
+          head -20 android/app/src/main/assets/public/index.html || echo "ERRO: index.html não encontrado!"
 
       # 12. Build Debug APK
       - name: Build Debug APK
