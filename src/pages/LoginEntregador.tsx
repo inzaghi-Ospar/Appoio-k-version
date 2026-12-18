@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Package, Eye, EyeOff } from "lucide-react";
+import { loginPorNome } from "@/lib/auth";
 
 const LoginEntregador = () => {
   const navigate = useNavigate();
-  const [cpf, setCpf] = useState("");
+  const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -18,43 +19,31 @@ const LoginEntregador = () => {
     e.preventDefault();
     setErro("");
 
-    const digitosCpf = cpf.replace(/\D/g, "");
-    if (!digitosCpf || digitosCpf.length !== 11) {
-      setErro("CPF inválido. Digite um CPF com 11 dígitos.");
+    const nomeTrim = nome.trim();
+    if (!nomeTrim || nomeTrim.length < 2) {
+      setErro("Digite seu nome completo (nome e sobrenome).");
+      return;
+    }
+
+    if (!senha) {
+      setErro("Digite sua senha.");
       return;
     }
 
     setCarregando(true);
 
     try {
-      // Buscar usuário no cadastros pelo CPF
-      const { data, error } = await supabase
-        .from("cadastros")
-        .select("*")
-        .eq("cpf", digitosCpf)
-        .single();
+      const { usuario, erro: erroLogin } = await loginPorNome(nomeTrim, senha);
 
-      if (error || !data) {
-        setErro("CPF não encontrado no sistema.");
+      if (erroLogin || !usuario) {
+        setErro(erroLogin || "Nome ou senha incorretos.");
         setCarregando(false);
         return;
       }
 
       // Verificar se é entregador
-      if (data.tipo_usuario !== "entregador") {
-        setErro("Este CPF está cadastrado como cliente, não como entregador.");
-        setCarregando(false);
-        return;
-      }
-
-      // Tentar login com senha (usando o CPF como email)
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: cpf,
-        password: senha,
-      });
-
-      if (authError) {
-        setErro("Senha incorreta.");
+      if (usuario.tipo_usuario !== "entregador") {
+        setErro("Este usuário está cadastrado como cliente, não como entregador.");
         setCarregando(false);
         return;
       }
@@ -86,14 +75,13 @@ const LoginEntregador = () => {
           {erro && <p className="text-sm text-destructive text-center">{erro}</p>}
 
           <div className="space-y-1.5">
-            <Label htmlFor="cpf">CPF</Label>
+            <Label htmlFor="nome">Nome completo</Label>
             <Input
-              id="cpf"
+              id="nome"
               type="text"
-              placeholder="000.000.000-00"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              maxLength={14}
+              placeholder="Digite seu nome completo"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
             />
           </div>
 
@@ -126,13 +114,13 @@ const LoginEntregador = () => {
 
         <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
-            Já tem conta?{" "}
+            Já tem conta?{ " " }
             <a href="/login" className="text-indigo-600">
               Entrar como cliente
             </a>
           </p>
           <p className="text-sm text-slate-500 mt-2">
-            Ainda não tem conta?{" "}
+            Ainda não tem conta?{ " " }
             <a href="/cadastro" className="text-indigo-600">
               Cadastre-se
             </a>

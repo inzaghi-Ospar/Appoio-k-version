@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
+import { obterSessao, obterTipoUsuario } from "@/lib/auth";
 
 interface Usuario {
   id: string;
@@ -20,34 +21,14 @@ const Index = () => {
   const [encomenda, setEncomenda] = useState<Encomenda | null>(null);
 
   useEffect(() => {
-    const carregarUsuario = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUsuario({
-          id: user.id,
-          nome_completo: user.user_metadata?.nome_completo || "Usuário",
-          tipo_usuario: user.user_metadata?.tipo_usuario || "cliente",
-        });
-      }
-    };
-
-    carregarUsuario();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUsuario({
-          id: session.user.id,
-          nome_completo: session.user.user_metadata?.nome_completo || "Usuário",
-          tipo_usuario: session.user.user_metadata?.tipo_usuario || "cliente",
-        });
-      } else {
-        setUsuario(null);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    const usuarioSessao = obterSessao();
+    if (usuarioSessao) {
+      setUsuario({
+        id: usuarioSessao.id,
+        nome_completo: usuarioSessao.nome_completo,
+        tipo_usuario: usuarioSessao.tipo_usuario,
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -80,22 +61,30 @@ const Index = () => {
 
       {usuario ? (
         <div className="w-full max-w-2xl mt-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Olá, {usuario.nome_completo}!</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
+            Olá, {usuario.nome_completo}!
+          </h2>
           {usuario.tipo_usuario === "cliente" ? (
             <div className="bg-indigo-50 rounded p-4 mt-4">
               <h3 className="font-bold">Seu pedido atual:</h3>
               {encomenda ? (
                 <div className="mt-2">
                   <p className="text-sm text-slate-500">Pedido #{encomenda.codigo}</p>
-                  <p className="text-sm text-slate-500">Destinatário: {encomenda.nome_destinatario}</p>
+                  <p className="text-sm text-slate-500">
+                    Destinatário: {encomenda.nome_destinatario}
+                  </p>
                   <p className="text-sm text-slate-500">Status: {encomenda.status}</p>
                 </div>
               ) : (
-                <p className="text-sm text-slate-500 mt-2">Nenhum pedido em andamento</p>
+                <p className="text-sm text-slate-500 mt-2">
+                  Nenhum pedido em andamento
+                </p>
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">Ainda não fez nenhum pedido</p>
+            <p className="text-sm text-slate-500">
+              Ainda não fez nenhum pedido
+            </p>
           )}
 
           <div className="mt-8">

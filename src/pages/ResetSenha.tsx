@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { atualizarSenha } from "@/lib/auth";
 
 const ResetSenha = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const usuarioId = searchParams.get("id");
+
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erroSenha, setErroSenha] = useState("");
@@ -37,16 +40,19 @@ const ResetSenha = () => {
 
     if (temErro) return;
 
+    if (!usuarioId) {
+      setErroGeral("Usuário não identificado. Volte e tente novamente.");
+      return;
+    }
+
     setErroGeral("");
     setCarregando(true);
 
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: novaSenha,
-      });
+      const { erro } = await atualizarSenha(usuarioId, novaSenha);
 
-      if (error) {
-        setErroGeral("Erro ao redefinir senha. Tente novamente.");
+      if (erro) {
+        setErroGeral(erro);
         setCarregando(false);
         return;
       }

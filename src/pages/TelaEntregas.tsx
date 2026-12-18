@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { limparSessao } from "@/lib/auth";
 
 type Aba = "pendentes" | "historico" | "perfil";
 
@@ -63,7 +64,7 @@ const TelaEntregas = () => {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    limparSessao();
     navigate("/login-entregador");
   };
 

@@ -4,8 +4,9 @@ import { ArrowLeft, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatarCpf, formatarTelefone, validarCpf, cpfParaEmail } from "@/lib/format";
+import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
+import { hashSenha } from "@/lib/auth";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -77,42 +78,53 @@ const Cadastro = () => {
     setCarregando(true);
 
     try {
-      // Cadastrar no Supabase Auth
-      const { data, error } = await supabase.auth.signUp({
-        email: cpfParaEmail(digitosCpf), // Usando CPF para gerar email válido
-        password: senha,
-        options: {
-          data: {
-            nome_completo: nomeCompleto,
-            tipo_usuario: tipoUsuarioSelecionado,
-            telefone: telefone,
-          },
-        },
-      });
+      // Verificar se CPF já está cadastrado
+      const { data: existente } = await supabase
+        .from("cadastros")
+        .select("id")
+        .eq("cpf", digitosCpf)
+        .single();
 
-      if (error) {
-        setErroGeral(error.message);
+      if (existente) {
+        setErroGeral("CPF já cadastrado no sistema.");
         setCarregando(false);
         return;
       }
 
-      // Criar registro na tabela cadastros
-      if (data.user) {
-        const { error: insertError } = await supabase
-          .from("cadastros")
-          .insert([
-            {
-              id: data.user.id,
-              nome_completo: nomeCompleto,
-              cpf: digitosCpf,
-              telefone: digitosTelefone,
-              tipo_usuario: tipoUsuarioSelecionado,
-            },
-          ]);
+      // Verificar se nome já está cadastrado
+      const { data: existenteNome } = await supabase
+        .from("cadastros")
+        .select("id")
+        .eq("nome_completo", nomeCompleto.trim())
+        .single();
 
-        if (insertError) {
-          console.error("Erro ao inserir cadastro:", insertError);
-        }
+      if (existenteNome) {
+        setErroGeral("Nome já cadastrado no sistema.");
+        setCarregando(false);
+        return;
+      }
+
+      // Gerar hash da senha
+      const senhaHash = await hashSenha(senha);
+
+      // Inserir na tabela cadastros
+      const { error: insertError } = await supabase
+        .from("cadastros")
+        .insert([
+          {
+            nome_completo: nomeCompleto.trim(),
+            cpf: digitosCpf,
+            telefone: digitosTelefone,
+            tipo_usuario: tipoUsuarioSelecionado,
+            senha: senhaHash,
+          },
+        ]);
+
+      if (insertError) {
+        console.error("Erro ao inserir cadastro:", insertError);
+        setErroGeral("Erro ao cadastrar. Tente novamente.");
+        setCarregando(false);
+        return;
       }
 
       setCarregando(false);

@@ -4,7 +4,7 @@ import { ArrowLeft, Package, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { buscarUsuarioPorCpfENome } from "@/lib/auth";
 
 const EsqueciSenha = () => {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ const EsqueciSenha = () => {
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [erroCpf, setErroCpf] = useState("");
   const [erroNome, setErroNome] = useState("");
-  const [emailEnviado, setEmailEnviado] = useState<{ nome: string } | null>(null);
+  const [usuarioEncontrado, setUsuarioEncontrado] = useState<{ id: string; nome: string } | null>(null);
   const [carregando, setCarregando] = useState(false);
 
   const handleEnviar = async (e: React.FormEvent) => {
@@ -35,48 +35,23 @@ const EsqueciSenha = () => {
     setCarregando(true);
 
     try {
-      const { data, error } = await supabase
-        .from("cadastros")
-        .select("*")
-        .eq("cpf", digitosCpf)
-        .single();
+      const { id, erro } = await buscarUsuarioPorCpfENome(digitosCpf, nomeTrim);
 
-      if (error || !data) {
-        setErroCpf("CPF não encontrado no sistema.");
+      if (erro || !id) {
+        setErroCpf(erro || "CPF e nome não correspondem a nenhum cadastro.");
         setCarregando(false);
         return;
       }
 
-      if (data.nome_completo.toLowerCase() !== nomeTrim.toLowerCase()) {
-        setErroNome("Nome não corresponde ao CPF informado.");
-        setCarregando(false);
-        return;
-      }
-
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        data.email || cpf,
-        {
-          redirectTo: new URL("/reset-senha", window.location.origin).href,
-        }
-      );
-
-      if (resetError) {
-        console.error("Erro ao resetar senha:", resetError);
-        setErroCpf("Erro ao processar a solicitação.");
-        setCarregando(false);
-        return;
-      }
-
-      setEmailEnviado({ nome: data.nome_completo });
+      setUsuarioEncontrado({ id, nome: nomeTrim });
     } catch (err) {
-      console.error("Erro ao recuperar senha:", err);
       setErroCpf("Erro ao processar a solicitação.");
     } finally {
       setCarregando(false);
     }
   };
 
-  if (emailEnviado) {
+  if (usuarioEncontrado) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F4F1EC] p-4">
         <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-8">
@@ -93,25 +68,25 @@ const EsqueciSenha = () => {
               <Mail className="w-7 h-7" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Email Enviado
+              Identidade confirmada
             </h1>
           </div>
 
           <div className="bg-indigo-50 rounded-xl p-6 text-center">
             <p className="text-sm text-slate-500 mb-4">
-              Usuário cadastrado: {emailEnviado.nome}
+              Usuário cadastrado: {usuarioEncontrado.nome}
             </p>
             <p className="text-sm text-slate-500">
-              Enviamos um email para redefinir sua senha. Verifique sua caixa de entrada.
+              Sua identidade foi confirmada. Você pode redefinir sua senha agora.
             </p>
           </div>
 
           <Button
             type="button"
             className="w-full rounded-full mt-6"
-            onClick={() => navigate("/login")}
+            onClick={() => navigate(`/reset-senha?id=${usuarioEncontrado.id}`)}
           >
-            Fazer login
+            Redefinir senha
           </Button>
         </div>
       </div>
@@ -137,7 +112,7 @@ const EsqueciSenha = () => {
             Esqueci a senha
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Informe seu CPF e nome completo para recuperar o acesso
+            Informe seu CPF e nome completo para confirmar sua identidade
           </p>
         </div>
 
@@ -175,7 +150,7 @@ const EsqueciSenha = () => {
             </div>
 
             <Button type="submit" className="w-full rounded-full" disabled={carregando}>
-              {carregando ? "Enviando..." : "Enviar email de recuperação"}
+              {carregando ? "Verificando..." : "Confirmar identidade"}
             </Button>
           </div>
         </form>
