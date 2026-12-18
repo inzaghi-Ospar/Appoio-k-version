@@ -4,8 +4,8 @@ import { ArrowLeft, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatarCpf, formatarTelefone, validarCpf } from "@/lib/format";
-import { cadastro } from "@/lib/auth";
+import { formatarCpf, formatarTelefone, validarCpf, cpfParaEmail } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -77,18 +77,42 @@ const Cadastro = () => {
     setCarregando(true);
 
     try {
-      const { erro } = await cadastro({
-        nome_completo: nomeCompleto,
-        senha,
-        cpf: digitosCpf,
-        telefone: digitosTelefone,
-        tipo_usuario: tipoUsuarioSelecionado,
+      // Cadastrar no Supabase Auth
+      const { data, error } = await supabase.auth.signUp({
+        email: cpfParaEmail(digitosCpf), // Usando CPF para gerar email válido
+        password: senha,
+        options: {
+          data: {
+            nome_completo: nomeCompleto,
+            tipo_usuario: tipoUsuarioSelecionado,
+            telefone: telefone,
+          },
+        },
       });
 
-      if (erro) {
-        setErroGeral(erro);
+      if (error) {
+        setErroGeral(error.message);
         setCarregando(false);
         return;
+      }
+
+      // Criar registro na tabela cadastros
+      if (data.user) {
+        const { error: insertError } = await supabase
+          .from("cadastros")
+          .insert([
+            {
+              id: data.user.id,
+              nome_completo: nomeCompleto,
+              cpf: digitosCpf,
+              telefone: digitosTelefone,
+              tipo_usuario: tipoUsuarioSelecionado,
+            },
+          ]);
+
+        if (insertError) {
+          console.error("Erro ao inserir cadastro:", insertError);
+        }
       }
 
       setCarregando(false);

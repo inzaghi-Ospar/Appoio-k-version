@@ -5,11 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Package, Eye, EyeOff } from "lucide-react";
-import { cpfParaEmail } from "@/lib/format";
 
 const LoginEntregador = () => {
   const navigate = useNavigate();
-  const [nome, setNome] = useState("");
+  const [cpf, setCpf] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -19,33 +18,38 @@ const LoginEntregador = () => {
     e.preventDefault();
     setErro("");
 
-    const nomeTrim = nome.trim();
-    if (!nomeTrim || nomeTrim.length < 3) {
-      setErro("Digite seu nome completo.");
+    const digitosCpf = cpf.replace(/\D/g, "");
+    if (!digitosCpf || digitosCpf.length !== 11) {
+      setErro("CPF inválido. Digite um CPF com 11 dígitos.");
       return;
     }
 
     setCarregando(true);
 
     try {
-      // Buscar usuário no cadastros pelo nome e tipo entregador
+      // Buscar usuário no cadastros pelo CPF
       const { data, error } = await supabase
         .from("cadastros")
         .select("*")
-        .eq("nome_completo", nomeTrim)
-        .eq("tipo_usuario", "entregador")
+        .eq("cpf", digitosCpf)
         .single();
 
       if (error || !data) {
-        setErro("Nome não encontrado como entregador no sistema.");
+        setErro("CPF não encontrado no sistema.");
         setCarregando(false);
         return;
       }
 
-      // Tentar login com senha (usando o email gerado a partir do CPF)
-      const email = cpfParaEmail(data.cpf);
+      // Verificar se é entregador
+      if (data.tipo_usuario !== "entregador") {
+        setErro("Este CPF está cadastrado como cliente, não como entregador.");
+        setCarregando(false);
+        return;
+      }
+
+      // Tentar login com senha (usando o CPF como email)
       const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
+        email: cpf,
         password: senha,
       });
 
@@ -82,13 +86,14 @@ const LoginEntregador = () => {
           {erro && <p className="text-sm text-destructive text-center">{erro}</p>}
 
           <div className="space-y-1.5">
-            <Label htmlFor="nome">Nome completo</Label>
+            <Label htmlFor="cpf">CPF</Label>
             <Input
-              id="nome"
+              id="cpf"
               type="text"
-              placeholder="Digite seu nome completo"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              placeholder="000.000.000-00"
+              value={cpf}
+              onChange={(e) => setCpf(e.target.value)}
+              maxLength={14}
             />
           </div>
 

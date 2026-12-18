@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { cpfParaEmail } from "@/lib/format";
 
 const EsqueciSenha = () => {
   const navigate = useNavigate();
@@ -54,9 +53,8 @@ const EsqueciSenha = () => {
         return;
       }
 
-      const email = cpfParaEmail(digitosCpf);
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        email,
+        data.email || cpf,
         {
           redirectTo: new URL("/reset-senha", window.location.origin).href,
         }
