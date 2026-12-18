@@ -40,7 +40,7 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - `versao`: ex: `0.1.0`, `0.2.0`, etc.
 - `forcar_atualizacao`: `TRUE` se quiser forçar a atualização (bloqueia o "Agora não" button)
 - `mensagem`: mensagem personalizada para o usuário
-- `url_download`: link para o novo APK no GitHub Releases (ex: `https://github.com/inzaghi-Ospar/Appoio-k-version/releases/latest`)
+- `url_download`: link para download da nova versão
 
 ### Como testar localmente
 
@@ -72,15 +72,6 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 2. **`src/pages/Index.tsx`** — Corrigido destructuring: `const { data: encomendas }` em vez de `const { data: { data: encomendas } }`.
 3. **`src/pages/Login.tsx`** — Corrigido `maxLength="14"` para `maxLength={14}` (string → number).
 4. **`src/pages/LoginEntregador.tsx`** — Adicionado `Package` ao import de `lucide-react`.
-5. **`src/services/update-service.ts`** — Removido import de `@capacitor/share` (módulo não encontrado). Substituído `Share.share()` por `window.open(updateInfo.downloadUrl, '_blank')`.
-
-### Workflow de build APK (`.github/workflows/build-apk.yml`)
-
-- Dispara em push para `main`/`master`, tags `v*` e `workflow_dispatch`
-- **Debug APK**: gerado em todo push para main/master, disponível como artifact por 30 dias
-- **Release APK**: gerado apenas em tags `v*`, anexado ao GitHub Release
-- Segredos necessários para Release: `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`
-- Para baixar: vá em **Actions** → workflow "Build Android APK" → **Artifacts**
 
 ### Sistema de Atualizações (In-App Updates)
 
@@ -89,7 +80,7 @@ No painel do Supabase, vá em **Table Editor** → **configuracoes** → **Edita
 - Arquivos: `src/hooks/use-atualizacoes.ts`, `src/components/AtualizacaoDialog.tsx`, `supabase-setup-atualizacoes.sql`
 - Para lançar nova versão: editar `versao_app` no Supabase Table Editor com `versao`, `forcar_atualizacao`, `mensagem`, `url_download`
 
-### 📲 PWA + Web Push Notifications (alternativa ao APK)
+### 📲 PWA + Web Push Notifications
 
 O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na tela inicial. Notificações push funcionam via Web Push API.
 
@@ -112,7 +103,7 @@ O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na t
 - **iPhone/iPad**: push só funciona se o PWA for instalado na tela inicial (iOS 16.4+)
 - Android/Chrome: funciona direto após aceitar a permissão
 
-**Router:** `src/App.tsx` usa `HashRouter` (não `BrowserRouter`) — necessário para funcionar dentro do WebView do Capacitor e como PWA sem servidor de fallback.
+**Router:** `src/App.tsx` usa `HashRouter` (não `BrowserRouter`) — necessário para funcionar como PWA sem servidor de fallback.
 
 ---
 
@@ -120,9 +111,8 @@ O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na t
 
 ### O que foi feito
 
-1. **Correções de TypeScript** (5 erros) — ver seção acima
-2. **Workflow APK** (`.github/workflows/build-apk.yml`) — corrigido: indentação YAML, `--no-daemon` antes da task, `pnpm exec cap` em vez de `npx cap`, step de verificação de assets
-3. **PWA + Push Notifications** — implementado completo:
+1. **Correções de TypeScript** (4 erros) — ver seção acima
+2. **PWA + Push Notifications** — implementado completo:
    - `public/sw.js` reescrito (handlers `push`/`notificationclick`, nunca cacheia HTML)
    - `src/lib/push-notifications.ts` criado
    - `src/components/AtivarNotificacoes.tsx` criado e adicionado em `src/pages/Index.tsx`
@@ -132,14 +122,6 @@ O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na t
    - `public/manifest.json` atualizado com os ícones SVG
    - `vercel.json` atualizado (headers pro `sw.js` sem cache + manifest)
    - `VITE_VAPID_PUBLIC_KEY` adicionada no `.env` local
-   - `src/App.tsx`: `BrowserRouter` → `HashRouter`
-
-### ⚠️ Problema em aberto: APK com tela branca
-
-- O app funciona no navegador, mas o APK gerado pelo GitHub Actions abre com **tela branca** no celular
-- Causas prováveis já tratadas: cache do service worker, `BrowserRouter`, assets não copiados
-- **Se persistir:** pedir pro usuário rodar `unzip -l app-debug.apk | grep assets/public` e/ou ver erros via `chrome://inspect` com celular conectado via USB
-- **Decisão do usuário:** migrar pra PWA (web app instalável) em vez de APK — push notifications via Web Push API
 
 ### 🔑 Chaves VAPID (NÃO commitar a private!)
 
@@ -157,5 +139,4 @@ O app roda como **PWA** no navegador (deploy Vercel) e pode ser "instalado" na t
 ### Próximos passos sugeridos
 
 - Testar o push ponta a ponta após o deploy
-- Se o APK continuar com tela branca, diagnosticar com `chrome://inspect` ou logs do `adb logcat`
 - Considerar gerar par VAPID novo (chave atual circulou no chat)

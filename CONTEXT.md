@@ -11,7 +11,6 @@
 - **Componentes UI**: shadcn/ui (já instalados todas dependências)
 - **Ícones**: lucide-react
 - **Backend**: Supabase (autenticação, banco de dados com RLS)
-- **Mobile**: Capacitor para builds Android/iOS
 - **Build otimizada**: esbuild minificação, source maps desativados em produção
 
 ## Estrutura de Pastas Importante
@@ -50,8 +49,7 @@ src/
 Foram removidos os seguintes itens considerados "resíduos" (não utilizados):
 
 1. **`src/hooks/use-mobile.tsx`** - Arquivo totalmente órfão, nunca importado
-2. **`src/components/InstallPrompt.tsx`** - Removido (app distribuído como APK via GitHub Actions, sem PWA)
-3. **Imports não utilizados removidos de `src/pages/Index.tsx`**:
+2. **Imports não utilizados removidos de `src/pages/Index.tsx`**:
    - `React` (default import - jsx: "react-jsx")
    - `ArrowLeft`, `Clock` (lucide-react)
    - `useMemo`, `useCallback` (react)
@@ -93,9 +91,8 @@ O app verifica automaticamente novas versões ao iniciar. A versão atual vem do
 
 ## Observações Importantes
 
-- **Distribuição**: O app é distribuído como APK via GitHub Actions (não como PWA). Por isso, o `InstallPrompt` e o service worker foram removidos.
+- **Distribuição**: O app é distribuído como PWA (deploy Vercel) e pode ser instalado na tela inicial do celular.
 - **Build otimizado**: Configurações de minificação agressiva para celulares fracos (esbuild, sourcemap false).
-- **Capacitor**: Configurado para Android e iOS, mas o foco atual é o build Android APK.
 - **Supabase**: Usado para autenticação e banco de dados. RLS (Row Level Security) está configurado nas tabelas.
 - **GitHub Actions**: Deploy via `gh-pages` para o branch padrão quando `npm run deploy` é executado.
 

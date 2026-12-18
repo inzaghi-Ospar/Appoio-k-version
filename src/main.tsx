@@ -4,12 +4,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { registerServiceWorker, isPushSupported } from "./lib/push-notifications";
 import "./globals.css";
 
-// No WebView do Capacitor (APK), não registra o service worker:
-// ele pode servir cache antigo e causar tela branca no app nativo.
-// O SW só é útil no navegador (PWA).
-const isCapacitor = window.Capacitor !== undefined || (window as any).capacitor !== undefined;
-
-if (!isCapacitor && isPushSupported()) {
+if (isPushSupported()) {
   registerServiceWorker();
 }
 
