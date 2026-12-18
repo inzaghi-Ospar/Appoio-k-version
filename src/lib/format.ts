@@ -53,5 +53,5 @@ export const formatarTelefone = (valor: string): string => {
 
 export const cpfParaEmail = (cpf: string): string => {
   const digitos = cpf.replace(/\D/g, "");
-  return `${digitos}@appoio.local`;
+  return `${digitos}@appoio.com`;
 };

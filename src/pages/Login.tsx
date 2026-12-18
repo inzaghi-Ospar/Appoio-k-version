@@ -6,7 +6,7 @@ import { cpfParaEmail } from "@/lib/format";
 
 const Login = () => {
   const navigate = useNavigate();
-  const [cpf, setCpf] = useState("");
+  const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -15,15 +15,14 @@ const Login = () => {
     e.preventDefault();
     setErro("");
 
-    // Validar CPF
-    const digitosCpf = cpf.replace(/\D/g, "");
-    if (!digitosCpf || digitosCpf.length !== 11) {
-      setErro("CPF inválido. Digite um CPF com 11 dígitos.");
+    const nomeTrim = nome.trim();
+    if (!nomeTrim || nomeTrim.length < 3) {
+      setErro("Digite seu nome completo.");
       return;
     }
 
     // Rate limit check
-    const rlKey = `login:${cpf.toLowerCase()}`;
+    const rlKey = `login:${nome.toLowerCase()}`;
     const waitMs = getRateLimitRemainingMs(rlKey, RATE_LIMITS.login);
     if (waitMs > 0) {
       setErro(`Muitas tentativas de login. Tente novamente em ${formatWaitTime(waitMs)}.`);
@@ -33,14 +32,28 @@ const Login = () => {
     setCarregando(true);
 
     try {
-      // Login com CPF convertido para email válido
-      const { error } = await supabase.auth.signInWithPassword({
-        email: cpfParaEmail(digitosCpf),
+      // Buscar usuário na tabela cadastros pelo nome
+      const { data, error } = await supabase
+        .from("cadastros")
+        .select("*")
+        .eq("nome_completo", nomeTrim)
+        .single();
+
+      if (error || !data) {
+        setErro("Nome ou senha incorretos.");
+        setCarregando(false);
+        return;
+      }
+
+      // Fazer login no Supabase Auth usando o email gerado a partir do CPF
+      const email = cpfParaEmail(data.cpf);
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
         password: senha,
       });
 
-      if (error) {
-        setErro("Email ou senha incorretos.");
+      if (authError) {
+        setErro("Nome ou senha incorretos.");
         setCarregando(false);
         return;
       }
@@ -60,17 +73,16 @@ const Login = () => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
-            <label htmlFor="cpf" className="block text-sm font-medium text-slate-700">
-              CPF
+            <label htmlFor="nome" className="block text-sm font-medium text-slate-700">
+              Nome completo
             </label>
             <input
-              id="cpf"
+              id="nome"
               type="text"
-              placeholder="000.000.000-00"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
+              placeholder="Digite seu nome completo"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
               className="w-full p-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              maxLength={14}
             />
           </div>
 
