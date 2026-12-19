@@ -1,4 +1,4 @@
-const CACHE_NAME = "appoio-v3";
+const CACHE_NAME = "appoio-v4";
 const ASSETS = [
   "./favicon.ico",
   "./manifest.json",
@@ -26,10 +26,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // Nunca cachear HTML nem chamadas de API — evita tela branca com cache antigo
+  // Nunca cachear HTML, chamadas de API nem módulos JS — evita tela branca/cache antigo
   if (
     event.request.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".mjs") ||
     url.hostname.includes("supabase.co")
   ) {
     event.respondWith(fetch(event.request));
